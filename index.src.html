@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>スマホプランかんたん診断｜6つの質問で料金プランを比較</title>
+  <meta name="description" content="docomo・au・SoftBank・楽天モバイル・UQ mobile・Y!mobile・格安SIMの料金プランを、6つの質問に答えるだけで比較できる無料の診断サイトです。料金は各社公式情報をもとに更新しています。"/>
+  <link rel="canonical" href="https://suima-studio.github.io/carrier-advisor/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="スマホプランかんたん診断"/>
+  <meta property="og:title" content="スマホプランかんたん診断｜6つの質問で料金プランを比較"/>
+  <meta property="og:description" content="大手・サブブランド・格安SIMの料金プランを、6つの質問で比較できる無料の診断サイト。"/>
+  <meta property="og:url" content="https://suima-studio.github.io/carrier-advisor/"/>
+  <meta property="og:locale" content="ja_JP"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="theme-color" content="#1565c0"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>*{box-sizing:border-box;margin:0;padding:0;}body{background:#e8f4fd;}</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+const { useState } = React;
+
+const LAST_UPDATED = "2026年12月1日";
+
+const AD_CLIENT = "ca-pub-XXXXXXXXXXXXXXXXX";
+const AD_SLOTS = { top: "1111111111", mid: "2222222222", result: "3333333333" };
+
+const AFFILIATE = {
+  "docomo": "https://www.docomo.ne.jp/",
+  "ahamo": "https://px.a8.net/svt/ejp?a8mat=4B3IIF+5VYC4Y+4TIO+626XU",
+  "au": "https://www.au.com/",
+  "povo": "https://povo.jp/",
+  "SoftBank": "https://www.softbank.jp/mobile/",
+  "LINEMO": "https://www.linemo.jp/",
+  "UQ mobile": "https://www.uqwimax.jp/mobile/",
+  "Y!mobile": "https://px.a8.net/svt/ejp?a8mat=4B3IIF+6F07HU+424K+BZO4H",
+  "楽天モバイル": "https://px.a8.net/svt/ejp?a8mat=4B3IIF+7118VM+5W58+5YJRM",
+  "IIJmio": "https://www.iijmio.jp/",
+  "mineo": "https://mineo.jp/",
+  "NUROモバイル": "https://px.a8.net/svt/ejp?a8mat=4B3IIF+70FT9U+3MP0+60WN6",
+};
+
+const PLANS = [
+  { id:"dcm_max_s", carrier:"docomo", name:"ドコモMAX 〜1GB", cat:"mno", gb:1, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本5,698円）。みんなドコモ割・長期利用割・dカード割・ドコモ光セット割等の組み合わせ。1GB超えると次の段階へ" },
+  { id:"dcm_max_m", carrier:"docomo", name:"ドコモMAX 1〜3GB", cat:"mno", gb:3, price:3498, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本6,798円）。3GB超えると無制限プランの料金に変更" },
+  { id:"dcm_max_l", carrier:"docomo", name:"ドコモMAX 3GB〜無制限", cat:"mno", gb:9999, price:5148, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5G対応","dポイント","家族割対象"], note:"割引適用後の価格（基本8,448円）。みんなドコモ割・長期利用割・dカード割・ドコモ光セット割等の組み合わせ" },
+  { id:"ahamo", carrier:"ahamo", name:"ahamo 〜40GB", cat:"mno", gb:40, price:3135, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["5分かけ放題込","段階式料金","5G対応"], note:"オンライン専用。40GB→60GB（4,125円）→120GB（5,115円）と使った量で自動的に切り替わる段階制。dカード支払いでボーナスパケットあり。2026年11月1日時点の契約者は12月1日から上限40GBに設定" },
+  { id:"ahamo_60", carrier:"ahamo", name:"ahamo 〜60GB", cat:"mno", gb:60, price:4125, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["5分かけ放題込","段階式料金","5G対応"], note:"オンライン専用。40GBを超えた月は自動的にこの料金（60GBまで）" },
+  { id:"ahamo_120", carrier:"ahamo", name:"ahamo 〜120GB", cat:"mno", gb:120, price:5115, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["大容量120GB","5分かけ放題込","段階式料金"], note:"オンライン専用。60GBを超えた月は自動的にこの料金（120GBまで、超過後は速度制限）" },
+  { id:"dcm_mini2_6", carrier:"docomo", name:"ドコモmini2 〜6GB", cat:"mno", gb:6, price:858, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["低価格","段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本3,278円）。みんなドコモ割550円（2回線以上）＋dカードお支払割550円（GOLD等）＋ドコモ光セット割1,210円＋ドコモでんきセット割110円適用。家族間の国内通話は無料。2026年12月1日受付開始（旧ドコモminiは11月30日で受付終了）" },
+  { id:"dcm_mini2_12", carrier:"docomo", name:"ドコモmini2 6〜12GB", cat:"mno", gb:12, price:2178, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本4,598円）。みんなドコモ割550円（2回線以上）＋dカードお支払割550円（GOLD等）＋ドコモ光セット割1,210円＋ドコモでんきセット割110円適用。家族間の国内通話は無料。2026年12月1日受付開始" },
+  { id:"dcm_debut_u15_s", carrier:"docomo", name:"スマホデビューU15 〜5GB", cat:"mno", gb:5, price:2508, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5〜15歳限定","段階式料金","親子割対象"], note:"5〜15歳限定・新規契約/機種変更が対象（他社からのMNPは対象外）。基本料金2,508円。ドコモ親子割1,100円引き＋dカードお支払割（GOLD会員550円引き）を併用すると最大1年間858円まで下がる（2年目以降は1,958円〜）。契約解除料は1年以内解約で1,100円（2025年7月1日以降新規契約が対象）" },
+  { id:"dcm_debut_u15_l", carrier:"docomo", name:"スマホデビューU15 5GB超〜20GB", cat:"mno", gb:20, price:3278, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5〜15歳限定","段階式料金","親子割対象"], note:"5〜15歳限定・新規契約/機種変更が対象（他社からのMNPは対象外）。基本料金3,278円。ドコモ親子割（5GB超〜20GBは1,870円引き）＋dカードお支払割（GOLD会員550円引き）を併用すると最大1年間858円（2年目以降は2,728円〜）。契約解除料は1年以内解約で1,100円（2025年7月1日以降新規契約が対象）" },
+  { id:"au_value", carrier:"au", name:"auバリューリンクプラン 無制限", cat:"mno", gb:9999, price:5478, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["auスマートバリュー対応","家族割対象"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本8,008円）。1GB以下の利用で1,650円引き（実質3,828円）" },
+  { id:"au_mini_1", carrier:"au", name:"スマホミニプラン＋（〜1GB）", cat:"mno", gb:1, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["少量利用で安い","段階式料金"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本4,928円）" },
+  { id:"au_mini_3", carrier:"au", name:"スマホミニプラン＋（〜3GB）", cat:"mno", gb:3, price:4048, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["段階式料金","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本6,578円）" },
+  { id:"au_mini_5", carrier:"au", name:"スマホミニプラン＋（〜5GB）", cat:"mno", gb:5, price:5698, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["段階式料金","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本8,228円）" },
+  { id:"au_u18_s", carrier:"au", name:"U18バリュープラン 〜3GB", cat:"mno", gb:3, price:1078, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["18歳以下限定","段階式料金"], note:"5〜18歳限定。auスマートバリュー550円＋家族割プラス550円（3人以上）＋auPAYカード割220円適用後の価格（基本2,398円）。22歳までは3GB以下なら1,078円の2段階制。U18ギガ増量キャンペーンは新規受付終了" },
+  { id:"au_u18_l", carrier:"au", name:"U18バリュープラン 〜20GB", cat:"mno", gb:20, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["18歳以下限定","段階式料金"], note:"5〜18歳限定。auスマートバリュー550円＋家族割プラス550円＋auPAYカード割220円適用後の価格（基本4,048円）。23歳になる月の翌月からは、使ったデータ量にかかわらずこの料金（20GBまで定額）" },
+  { id:"au_senior", carrier:"au", name:"シニアバリュープラン（〜5GB）", cat:"mno", gb:5, price:2728, callType:"5分かけ放題込", support:"店舗", network:"au", features:["60歳以上限定","5分かけ放題込","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋auPAYカード割220円適用後の価格（基本4,048円）。60歳以上限定プラン" },
+  { id:"uq_komikomi", carrier:"UQ mobile", name:"コミコミプランバリュー 35GB", cat:"sub", gb:35, price:3828, callType:"10分かけ放題込", support:"店舗", network:"au", features:["Pontaパス込み","10分かけ放題","5G対応"], note:"UQコミコミおトク割で加入から最大13カ月間660円引き（3,168円）。14カ月目以降もau PAY ゴールドカード会員なら割引継続（年会費11,000円は別）。5〜18歳とその家族はUQ親子応援割で翌月から1年間さらに1,100円引き（2,068円）＋3年間使える300GB付き" },
+  { id:"uq_toku_s", carrier:"UQ mobile", name:"トクトクプラン2（〜5GB）", cat:"sub", gb:5, price:1628, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["少量利用で安い","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円＋〜5GB割1,100円適用後の価格（基本4,048円）。5〜18歳とその家族はUQ親子応援割（翌月から1年間1,100円引き）が〜5GB割の代わりに適用" },
+  { id:"uq_toku_l", carrier:"UQ mobile", name:"トクトクプラン2（〜30GB）", cat:"sub", gb:30, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["自宅セット割対応","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円適用後の価格（基本4,048円）。5〜18歳とその家族はUQ親子応援割で翌月から1年間1,100円引き（30GBまで1,628円）" },
+  { id:"povo_3gb_30d",  carrier:"povo", name:"povo 3GB（30日間）",   cat:"mno", gb:3,   price:990,   callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_5gb_30d",  carrier:"povo", name:"povo 5GB（30日間）",   cat:"mno", gb:5,   price:1380,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_30gb_30d", carrier:"povo", name:"povo 30GB（30日間）",  cat:"mno", gb:30,  price:2780,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_90gb_90d", carrier:"povo", name:"povo 90GB（90日間）", cat:"mno", gb:30, price:2660, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","90日間"], note:"90日間で7,980円・90GBのトッピング。表示は30日あたりの換算（約30GB・約2,660円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_60gb_365d", carrier:"povo", name:"povo 60GB（365日間）", cat:"mno", gb:5, price:1085, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","365日間"], note:"365日間で13,200円・60GBのトッピング。表示は30日あたりの換算（約5GB・約1,085円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_180gb_180d", carrier:"povo", name:"povo 180GB（180日間）", cat:"mno", gb:30, price:2480, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","180日間"], note:"180日間で14,880円・180GBのトッピング。表示は30日あたりの換算（約30GB・約2,480円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_120gb_365d", carrier:"povo", name:"povo 120GB（365日間）", cat:"mno", gb:10, price:1775, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","365日間"], note:"365日間で21,600円・120GBのトッピング。表示は30日あたりの換算（約10GB・約1,775円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_360gb_365d", carrier:"povo", name:"povo 360GB（365日間）", cat:"mno", gb:30, price:2170, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","超大容量","365日間"], note:"365日間で26,400円・360GBのトッピング。表示は30日あたりの換算（約30GB・約2,170円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"sb_unlimited", carrier:"SoftBank", name:"テイガク無制限", cat:"mno", gb:9999, price:5148, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["データ無制限","5G対応","家族割対象"], note:"割引適用後の価格（基本8,008円）。新みんな家族割1,210円（3人以上）＋おうち割 光セット1,100円＋PayPayカード ゴールド割550円適用（通常のPayPayカードは330円引き）。光・Airに新規加入なら翌月から1年間おうちスマホ割でさらに割引" },
+  { id:"sb_mini1", carrier:"SoftBank", name:"ミニフィット２ 〜2GB", cat:"mno", gb:2, price:3058, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金","少量利用で安い"], note:"割引適用後の価格（基本5,258円）。おうち割 光セット1,100円＋PayPayカード ゴールド割550円＋新みんな家族割550円（3人以上）適用" },
+  { id:"sb_mini2", carrier:"SoftBank", name:"ミニフィット２ 〜5GB", cat:"mno", gb:5, price:4158, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金"], note:"割引適用後の価格（基本6,358円）。おうち割 光セット1,100円＋PayPayカード ゴールド割550円＋新みんな家族割550円（3人以上）適用。2GBを超えた月はこの料金" },
+  { id:"sb_debut4",  carrier:"SoftBank", name:"スマホデビュープラン２ 〜3GB",  cat:"mno", gb:3,  price:858, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","5〜18歳/ガラケー乗換対象"], note:"新規（5〜18歳）、ガラケーからの乗換・機種変更（5〜18歳・60歳以上）が対象。基本1,958円から新みんな家族割550円（3人以上）＋PayPayカード ゴールド割550円適用後の価格" },
+  { id:"sb_debut20", carrier:"SoftBank", name:"スマホデビュープラン２ 〜30GB", cat:"mno", gb:30, price:3146, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","段階式料金"], note:"新規（5〜18歳）、ガラケーからの乗換・機種変更（5〜18歳・60歳以上）が対象。3GBを超えた月は30GBまでこの料金（新みんな家族割＋PayPayカード ゴールド割適用後）" },
+  { id:"linemo3",  carrier:"LINEMO", name:"LINEMOベストプラン 3GB",   cat:"mno", gb:3,  price:990,  callType:"従量(22円/30秒)", support:"オンライン", network:"SoftBank", features:["LINEギガフリー","低価格"], note:"LINEトーク・通話使い放題。通話準定額（5分）は通常550円→7ヶ月間0円キャンペーン中。通話定額は通常1,650円→7ヶ月間1,100円キャンペーン中" },
+  { id:"linemo10", carrier:"LINEMO", name:"LINEMOベストプラン 〜10GB", cat:"mno", gb:10, price:2090, callType:"従量(22円/30秒)", support:"オンライン", network:"SoftBank", features:["LINEギガフリー","段階式料金"], note:"3GBを超えた月は10GBまでこの料金。LINEトーク・通話はギガ消費なし" },
+  { id:"linemoV", carrier:"LINEMO", name:"LINEMOベストプランV 30GB", cat:"mno", gb:30, price:2970, callType:"5分かけ放題込", support:"オンライン", network:"SoftBank", features:["5分かけ放題込","LINEギガフリー"], note:"5分以内の国内通話が無料。LINEトーク・通話はギガ消費なし" },
+  { id:"ym_s", carrier:"Y!mobile", name:"シンプル3 S 5GB", cat:"sub", gb:5, price:1298, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本3,278円）。PayPayカード ゴールドなら858円（年会費11,000円は別）" },
+  { id:"ym_m", carrier:"Y!mobile", name:"シンプル3 M 30GB", cat:"sub", gb:30, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本4,378円）。PayPayカード ゴールドなら1,958円（年会費11,000円は別）。5〜18歳とその家族はワイモバ親子割で翌月から12カ月間さらに1,100円引き" },
+  { id:"ym_l", carrier:"Y!mobile", name:"シンプル3 L 35GB", cat:"sub", gb:35, price:3498, callType:"10分かけ放題込", support:"店舗", network:"SoftBank", features:["10分かけ放題込","PayPay連携","おうち割対応"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本5,478円）。PayPayカード ゴールドなら3,058円（年会費11,000円は別）。5〜18歳とその家族はワイモバ親子割で翌月から12カ月間さらに1,100円引き" },
+  { id:"rak3", carrier:"楽天モバイル", name:"最強プラン 〜3GB", cat:"mno", gb:3, price:1078, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","楽天ポイント"], note:"通常1,078円。最強家族割で110円引き（968円）。12歳以下は最大440円引き（3GB超過後は110円引き）。22歳以下は110円引き。パートナーエリア(au回線)はデータ制限あり" },
+  { id:"rak20", carrier:"楽天モバイル", name:"最強プラン 〜20GB", cat:"mno", gb:20, price:2178, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","楽天ポイント","5G"], note:"通常2,178円。最強家族割で110円引き（2,068円）。22歳以下は110円引き。3GB超から自動で2,178円" },
+  { id:"rakU", carrier:"楽天モバイル", name:"最強プラン 無制限", cat:"mno", gb:9999, price:3278, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","海外2GB無料"], note:"通常3,278円。最強家族割で110円引き（3,168円）。22歳以下は110円引き。65歳以上は最大990ポイント還元（最強シニアプログラム）。20GB超から自動で3,278円" },
+  { id:"iij2",  carrier:"IIJmio", name:"ギガプラン 2GB",  cat:"mvno", gb:2,  price:850,  callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["低価格","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
+  { id:"iij5",  carrier:"IIJmio", name:"ギガプラン 5GB",  cat:"mvno", gb:5,  price:950,  callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["低価格","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij10", carrier:"IIJmio", name:"ギガプラン 10GB", cat:"mvno", gb:10, price:1400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij15", carrier:"IIJmio", name:"ギガプラン 15GB", cat:"mvno", gb:15, price:1600, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij25", carrier:"IIJmio", name:"ギガプラン 25GB", cat:"mvno", gb:25, price:2000, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij35", carrier:"IIJmio", name:"ギガプラン 35GB", cat:"mvno", gb:35, price:2400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij45", carrier:"IIJmio", name:"ギガプラン 45GB", cat:"mvno", gb:45, price:3300, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
+  { id:"iij55", carrier:"IIJmio", name:"ギガプラン 55GB", cat:"mvno", gb:55, price:3900, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
+  { id:"mineo_d3", carrier:"mineo", name:"マイピタ 3GB（音声）", cat:"mvno", gb:3, price:1298, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越","音声通話付き"], note:"ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_d15", carrier:"mineo", name:"マイピタ 15GB（音声）", cat:"mvno", gb:15, price:1958, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越","音声通話付き"], note:"ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_d30", carrier:"mineo", name:"マイピタ 30GB（音声）", cat:"mvno", gb:30, price:2178, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越"], note:"ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_sp", lowSpeed:true, carrier:"mineo", name:"マイそく プレミアム（無制限）", cat:"mvno", gb:9999, price:2200, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大5Mbps","3社回線選択"], note:"月〜金12時台は最大200kbpsに制限" },
+  { id:"mineo_ss", lowSpeed:true, carrier:"mineo", name:"マイそく スタンダード（無制限）", cat:"mvno", gb:9999, price:990, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大1.5Mbps","低価格"], note:"月〜金12時台は最大32kbpsに制限" },
+  { id:"mineo_sl", lowSpeed:true, carrier:"mineo", name:"マイそく ライト（無制限）", cat:"mvno", gb:9999, price:660, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大300kbps","超低価格"], note:"月〜金12時台は最大32kbpsに制限" },
+  { id:"mineo_su", lowSpeed:true, carrier:"mineo", name:"マイそく スーパーライト（無制限）", cat:"mvno", gb:9999, price:250, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大32kbps","超低価格"], note:"新規申込のみ" },
+  { id:"nuro3",  carrier:"NUROモバイル", name:"バリュープラス VSプラン 3GB",  cat:"mvno", gb:3,  price:792,  callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["低価格","3社回線選択"], note:"nuro光セット割あり。バリューデータフリー・Gigaプラス非対応" },
+  { id:"nuro5",  carrier:"NUROモバイル", name:"バリュープラス VMプラン 5GB",  cat:"mvno", gb:5,  price:990,  callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス3GB","3社回線選択"], note:"nuro光セット割あり。LINEトーク使い放題。Gigaプラス3GB付き" },
+  { id:"nuro10", carrier:"NUROモバイル", name:"バリュープラス VLプラン 10GB", cat:"mvno", gb:10, price:1485, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス6GB","3社回線選択"], note:"nuro光セット割あり。LINEトーク使い放題。Gigaプラス6GB付き" },
+  { id:"nuro15", carrier:"NUROモバイル", name:"バリュープラス VLLプラン 15GB", cat:"mvno", gb:15, price:1790, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス9GB","3社回線選択"], note:"LINEトーク使い放題。Gigaプラス9GB付き" },
+  { id:"nuro_neo35", carrier:"NUROモバイル", name:"NEOプラン 35GB", cat:"mvno", gb:35, price:2699, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["NEOデータフリー","あげ放題","Gigaプラス15GB"], note:"LINE・X・Instagram・TikTokのデータ消費なし。アップロード無制限。Gigaプラス15GB付き" },
+  { id:"nuro_neo55", carrier:"NUROモバイル", name:"NEOプランW 55GB", cat:"mvno", gb:55, price:3980, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["NEOデータフリー","あげ放題","Gigaプラス15GB"], note:"LINE・X・Instagram・TikTokのデータ消費なし。アップロード無制限。Gigaプラス15GB付き" },
+  { id:"nuro_k5", carrier:"NUROモバイル", name:"かけ放題ジャスト 5分 1GB", cat:"mvno", gb:1, price:930, callType:"5分かけ放題", support:"オンライン", network:"docomo/au", features:["5分かけ放題","LINEギガフリー","低価格"], note:"ドコモ・au回線のみ。LINEトーク使い放題" },
+  { id:"nuro_k10", carrier:"NUROモバイル", name:"かけ放題ジャスト 10分 1GB", cat:"mvno", gb:1, price:1320, callType:"10分かけ放題", support:"オンライン", network:"docomo/au", features:["10分かけ放題","LINEギガフリー"], note:"ドコモ・au回線のみ。LINEトーク使い放題" },
+  { id:"nuro_kf", carrier:"NUROモバイル", name:"かけ放題ジャスト かけ放題 1GB", cat:"mvno", gb:1, price:1870, callType:"完全かけ放題", support:"オンライン", network:"docomo/au", features:["完全かけ放題","低価格"], note:"ドコモ・au回線のみ。かけ放題プランはLINEギガフリー対象外" },
+];
+
+// データ専用プラン
+const DATA_PLANS = [
+  { id:"iij_d2",  carrier:"IIJmio", name:"データeSIM 2GB",  gb:2,  price:440,  network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d5",  carrier:"IIJmio", name:"データeSIM 5GB",  gb:5,  price:650,  network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d10", carrier:"IIJmio", name:"データeSIM 10GB", gb:10, price:1050, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d15", carrier:"IIJmio", name:"データeSIM 15GB", gb:15, price:1320, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d25", carrier:"IIJmio", name:"データeSIM 25GB", gb:25, price:1650, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d35", carrier:"IIJmio", name:"データeSIM 35GB", gb:35, price:2240, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d45", carrier:"IIJmio", name:"データeSIM 45GB", gb:45, price:2940, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"iij_d55", carrier:"IIJmio", name:"データeSIM 55GB", gb:55, price:3540, network:"ドコモ", features:["データ専用","ドコモ回線","eSIM"], note:"音声通話なし。ドコモ回線のみ。eSIM対応" },
+  { id:"mineo_s3",  carrier:"mineo", name:"マイピタ 3GB（データ）",  gb:3,  price:880,  network:"3社選択", features:["データ専用","3社回線選択","パケット繰越"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_s7",  carrier:"mineo", name:"マイピタ 7GB（データ）",  gb:7,  price:1265, network:"3社選択", features:["データ専用","3社回線選択","パケット繰越"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_s15", carrier:"mineo", name:"マイピタ 15GB（データ）", gb:15, price:1705, network:"3社選択", features:["データ専用","3社回線選択"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_s30", carrier:"mineo", name:"マイピタ 30GB（データ）", gb:30, price:1925, network:"3社選択", features:["データ専用","3社回線選択"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"mineo_s50", carrier:"mineo", name:"マイピタ 50GB（データ）", gb:50, price:2695, network:"3社選択", features:["データ専用","大容量50GB"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"nuro_d02",  carrier:"NUROモバイル", name:"お試しプラン 0.2GB", gb:0.2, price:330, network:"3社選択", features:["超低価格","お試し向け"], note:"音声通話なし。ドコモ/au/ソフトバンク回線から選択可" },
+  { id:"nuro_d3",   carrier:"NUROモバイル", name:"VSプラン 3GB（データ）", gb:3,  price:627, network:"3社選択", features:["低価格","3社回線選択"], note:"音声通話なし" },
+  { id:"nuro_d5",   carrier:"NUROモバイル", name:"VMプラン 5GB（データ）", gb:5,  price:825, network:"3社選択", features:["LINEギガフリー","Gigaプラス3GB"], note:"音声通話なし。LINEトーク使い放題。Gigaプラス3GB付き" },
+  { id:"nuro_d10",  carrier:"NUROモバイル", name:"VLプラン 10GB（データ）", gb:10, price:1320, network:"3社選択", features:["LINEギガフリー","Gigaプラス6GB"], note:"音声通話なし。LINEトーク使い放題。Gigaプラス6GB付き" },
+  { id:"nuro_d15",  carrier:"NUROモバイル", name:"VLLプラン 15GB（データ）", gb:15, price:1625, network:"3社選択", features:["LINEギガフリー","Gigaプラス9GB"], note:"音声通話なし。LINEトーク使い放題。Gigaプラス9GB付き" },
+];
+
+const OPTIONS = {
+  warranty: {
+    label:"端末保証・補償", icon:"🛡️",
+    items:[
+      { carrier:"docomo", name:"ケータイ補償サービス", price:825, note:"破損・水濡れ・盗難補償" },
+      { carrier:"docomo", name:"smartあんしん補償", price:550, note:"画面割れ特化" },
+      { carrier:"au", name:"故障紛失サポート", price:715, note:"破損・水濡れ・紛失補償" },
+      { carrier:"SoftBank", name:"あんしん保証パック", price:1100, note:"破損・水濡れ・盗難補償" },
+      { carrier:"UQ mobile", name:"故障紛失サポート", price:715, note:"破損/紛失補償" },
+      { carrier:"Y!mobile", name:"故障安心パックプラス", price:870, note:"修理/交換/盗難対応" },
+      { carrier:"楽天モバイル", name:"Rakuten 最強保証", price:715, note:"破損・水濡れ・盗難補償" },
+    ]
+  },
+  security: {
+    label:"セキュリティ・フィルタリング", icon:"🔒",
+    items:[
+      { carrier:"docomo", name:"あんしんセキュリティ", price:220, note:"ウイルス対策・詐欺SMS検知" },
+      { carrier:"au", name:"ウイルスバスター for au", price:330, note:"ウイルス対策・フィッシング対策" },
+      { carrier:"SoftBank", name:"セキュリティパック", price:550, note:"ウイルス対策+フィルタリングセット" },
+      { carrier:"楽天モバイル", name:"あんしんコントロール by i-フィルター", price:330, note:"有害サイトブロック" },
+    ]
+  },
+  call: {
+    label:"通話オプション", icon:"📞",
+    items:[
+      { carrier:"docomo", name:"5分通話無料オプション", price:880, note:"1回5分以内の通話が何度でも無料（5分超過分は30秒22円）" },
+      { carrier:"docomo", name:"かけ放題オプション", price:1980, note:"国内通話完全かけ放題" },
+      { carrier:"au", name:"通話定額ライト2", price:880, note:"1回5分以内の国内通話が何度でも無料" },
+      { carrier:"au", name:"通話定額2", price:1980, note:"国内通話完全かけ放題" },
+      { carrier:"au", name:"通話定額2（シニアバリュー向け）", price:1100, note:"シニアバリュープラン加入者向け。国内通話完全かけ放題", seniorOnly:true },
+      { carrier:"SoftBank", name:"準定額オプション＋（5分）", price:880,  note:"1回5分以内の国内通話が無料" },
+      { carrier:"SoftBank", name:"定額オプション＋（かけ放題）", price:1980, note:"24時間いつでも国内通話が無料" },
+      { carrier:"LINEMO", name:"通話準定額（5分）", price:550, note:"LINEMO向け。7ヶ月間0円キャンペーン中" },
+      { carrier:"LINEMO", name:"通話定額", price:1650, note:"LINEMO向け。7ヶ月間1,100円キャンペーン中" },
+      { carrier:"LINEMO", name:"通話定額 for ベストプランV", price:1100, note:"ベストプランV専用。7ヶ月間550円キャンペーン中" },
+      { carrier:"UQ mobile", name:"通話放題ライト", price:880, note:"1回10分以内の国内通話が24時間かけ放題" },
+      { carrier:"UQ mobile", name:"通話放題", price:1980, note:"国内通話が24時間かけ放題" },
+      { carrier:"Y!mobile", name:"だれとでも定額＋", price:880, note:"1回10分以内の国内通話が何度でも無料" },
+      { carrier:"ahamo", name:"かけ放題オプション", price:1100, note:"国内通話完全かけ放題（5分以内は基本料金に込み）" },
+      { carrier:"povo", name:"5分以内通話かけ放題", price:550, note:"1回5分以内の国内通話が無料" },
+      { carrier:"povo", name:"通話かけ放題", price:1650, note:"国内通話完全かけ放題" },
+      { carrier:"楽天モバイル", name:"Rakuten Linkで無料", price:0, note:"Rakuten Linkアプリ使用で国内通話無料" },
+      { carrier:"IIJmio", name:"通話定額5分+", price:500, note:"1回5分以内無料。キャンペーン中（最大3ヶ月間0円）" },
+      { carrier:"IIJmio", name:"通話定額10分+", price:700, note:"1回10分以内無料。キャンペーン中（最大6ヶ月間0円）" },
+      { carrier:"IIJmio", name:"かけ放題+", price:1400, note:"国内通話完全無料。キャンペーン中（最大3ヶ月間0円）" },
+      { carrier:"mineo", name:"mineoでんわ10分かけ放題", price:385, note:"専用アプリ経由で10分以内無料" },
+    ]
+  }
+};
+
+const QUESTIONS = [
+  { id:"age", q:"年齢を教えてください", sub:"プランの最適化に使います",
+    opts:[{ label:"18歳以下", val:"young", icon:"🧒" },{ label:"19〜59歳", val:"adult", icon:"🧑" },{ label:"60歳以上", val:"senior", icon:"👴" }] },
+  { id:"usage", q:"機種の購入予定はありますか？", sub:"端末の選択肢に影響します",
+    opts:[{ label:"最新機種が欲しい", val:"heavy", icon:"📱" },{ label:"今の機種をそのまま使う", val:"light", icon:"♻️" },{ label:"安い機種でいい", val:"call", icon:"💡" },{ label:"まだ決めてない", val:"data", icon:"🤔" }] },
+  { id:"budget", q:"毎月どのくらいデータを使いますか？", sub:"最適なデータ容量のプランを提案します",
+    opts:[{ label:"1GB以下\nほぼWi-Fi", val:"low", icon:"📶" },{ label:"3〜10GB\n普通に使う", val:"mid", icon:"📱" },{ label:"10〜30GB\nよく使う", val:"high", icon:"🌐" },{ label:"30GB以上\nがっつり使う", val:"any", icon:"🚀" }] },
+  { id:"call", q:"電話はよくかけますか？", sub:"通話オプションの提案に使います",
+    opts:[{ label:"ほとんどしない", val:"none", icon:"🔇" },{ label:"たまに・短め", val:"light", icon:"📲" },{ label:"よくする・長電話あり", val:"heavy", icon:"☎️" },{ label:"仕事でも使う", val:"work", icon:"💼" }] },
+  { id:"support", q:"サポートの希望は？", sub:"店舗対応の有無に影響します",
+    opts:[{ label:"店舗で対面がほしい", val:"store", icon:"🏪" },{ label:"電話サポートでOK", val:"phone", icon:"📞" },{ label:"ネットで解決できる", val:"online", icon:"💻" },{ label:"不要", val:"none", icon:"👍" }] },
+  { id:"family", q:"家族と同じキャリアにしたい？", sub:"家族割の適用に影響します",
+    opts:[{ label:"はい・家族割を使いたい", val:"yes", icon:"👨‍👩‍👧" },{ label:"いいえ・バラバラでOK", val:"no", icon:"🙆" },{ label:"まだ決まっていない", val:"undecided", icon:"🤔" }] },
+];
+
+// 通話の種類を判定（完全かけ放題 / 10分 / 5分 / 従量）
+function callLevel(plan) {
+  const t = plan.callType;
+  if (t.includes("完全かけ放題") || t.includes("Rakuten")) return "full";
+  if (t.includes("10分")) return "10";
+  if (t.includes("5分")) return "5";
+  return "none";
+}
+
+function scorePlan(plan, a) {
+  let sc = 0;
+  if (plan.lowSpeed) {
+    // 速度制限つき無制限は「容量が多い」とは扱わない
+    if (a.budget==="low") sc += 10;
+    if (a.budget==="mid") sc -= 5;
+    if (a.budget==="high"||a.budget==="any") sc -= 25;
+  } else {
+    // 使う量を満たし、かつ持て余さない容量を高く評価する
+    if (a.budget==="low") sc += plan.gb<=10?30:plan.gb<=30?15:5;
+    if (a.budget==="mid") sc += plan.gb>=5&&plan.gb<=20?35:plan.gb>=3?15:0;
+    if (a.budget==="high") sc += plan.gb>=20?35:plan.gb>=10?15:0;
+    if (a.budget==="any") sc += plan.gb>=30?35:plan.gb>=20?15:0;
+  }
+  // 月額料金（安いほど加点、最大20点）
+  sc += (5000 - Math.min(plan.price, 5000)) / 250;
+  // 機種購入予定
+  if (a.usage==="heavy") sc += ["docomo","au","SoftBank"].includes(plan.carrier)?25:-5; // 最新機種→大手優先
+  if (a.usage==="light") sc += 5; // そのまま使う→どこでもOK
+  if (a.usage==="call") sc += plan.cat==="mvno"?15:plan.cat==="sub"?10:5; // 安い機種→格安・サブ優先
+  if (a.usage==="data") sc += 5; // 未定→フラット
+  const cl = callLevel(plan);
+  if (a.call==="none") sc += cl==="none"?5:0;
+  if (a.call==="light") sc += {full:15,"10":20,"5":20,none:8}[cl];
+  if (a.call==="heavy") sc += {full:30,"10":18,"5":12,none:0}[cl];
+  if (a.call==="work") sc += {full:35,"10":20,"5":15,none:0}[cl];
+  if (a.support==="store") sc += plan.support==="店舗"?25:-15;
+  if (a.support==="phone") sc += plan.support==="店舗"?8:5;
+  if (a.support==="online") sc += plan.support==="オンライン"?10:5;
+  if (a.support==="none") sc += 5;
+  if (a.family==="yes") sc += ["docomo","au","SoftBank","UQ mobile","Y!mobile","楽天モバイル"].includes(plan.carrier)?15:0;
+  if (a.age==="senior") { if(plan.support==="店舗") sc+=15; if(plan.cat==="mvno") sc-=10; }
+  if (a.age==="young" && plan.price<=2000) sc+=10;
+  // U18・U12は18歳以下以外には表示しない（対象年齢でも通信量など他の回答に応じて自然に競合させる）
+  const isYouthPlan = ["au_u18_s","au_u18_l","sb_debut4","sb_debut20","dcm_debut_u15_s","dcm_debut_u15_l"].includes(plan.id);
+  if (isYouthPlan && a.age!=="young") sc -= 999;
+  // シニアプランは60歳以上以外には表示しない（対象年齢でも通信量など他の回答に応じて自然に競合させる）
+  const isSeniorPlan = ["au_senior"].includes(plan.id);
+  if (isSeniorPlan && a.age!=="senior") sc -= 999;
+  return sc;
+}
+
+function recommendOptions(plan, a) {
+  const rec = [];
+  const hasFullCall = callLevel(plan)==="full";
+  const isSeniorPlan = plan.id === "au_senior";
+  let callOpts = OPTIONS.call.items.filter(o=>o.carrier===plan.carrier);
+  if (!hasFullCall && callOpts.length && (a.call==="heavy"||a.call==="work"||a.call==="light")) {
+    if (isSeniorPlan) {
+      const opts = callOpts.filter(o=>o.seniorOnly);
+      if (opts.length) rec.push({ category:"call", items: opts });
+    } else {
+      const opts = callOpts.filter(o=>!o.seniorOnly);
+      rec.push({ category:"call", items: a.call==="light" ? opts.slice(0,1) : opts });
+    }
+  }
+  return rec;
+}
+
+function PrivacyModal({ onClose }) {
+  return (
+    <div style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.5)",zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"}} onClick={onClose}>
+      <div style={{width:"100%",maxWidth:480,background:"#fff",borderRadius:"16px 16px 0 0",padding:"20px 16px 40px",maxHeight:"80vh",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16}}>
+          <div style={{fontSize:16,fontWeight:900}}>プライバシーポリシー</div>
+          <button onClick={onClose} style={{background:"none",border:"none",fontSize:20,cursor:"pointer",padding:"0 4px"}}>✕</button>
+        </div>
+        <div style={{fontSize:11,lineHeight:1.9}}>
+          <p style={{marginBottom:12}}>当サイト「スマホプランかんたん診断」（以下「当サイト」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めます。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ 広告について</div>
+          <p style={{marginBottom:12}}>当サイトはA8.net等のアフィリエイトプログラムに参加しています。リンク経由で購入・申し込みされた場合に報酬を受け取ることがあります。紹介している商品・サービスの選定には公平性を保つよう努めています。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ アクセス解析について</div>
+          <p style={{marginBottom:12}}>当サイトでは現在、アクセス解析ツールは使用していません。診断の回答内容はお使いのブラウザ内でのみ処理され、当サイトや第三者に送信・保存されることはありません。今後アクセス解析ツールを導入する場合は、本ポリシーを更新してお知らせします。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ Cookieについて</div>
+          <p style={{marginBottom:12}}>当サイトではCookieを使用することがあります。Cookieはウェブサイトの利便性向上のために使用されるものであり、個人情報を含むものではありません。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ お問い合わせフォームについて</div>
+          <p style={{marginBottom:12}}>お問い合わせフォームにご入力いただいた情報は、返答のみに使用し、第三者への提供は行いません。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ 免責事項</div>
+          <p style={{marginBottom:12}}>掲載内容の正確性・最新性を保証するものではありません。料金・サービス内容は各社公式サイトにてご確認ください。当サイトの情報をもとに生じたいかなる損害についても責任を負いかねます。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ プライバシーポリシーの変更</div>
+          <p style={{marginBottom:12}}>本ポリシーは予告なく変更する場合があります。変更後は当サイトに掲載した時点で有効となります。</p>
+          <p style={{color:"#607d8b",fontSize:10}}>制定日：2026年4月／改定日：2026年12月1日</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== スマホ診断データ =====
+const MAKER_INFO = {
+  "Apple":   { color:"#1d1d1f", bg:"rgba(29,29,31,0.08)",   icon:"🍎" },
+  "Samsung": { color:"#1428a0", bg:"rgba(20,40,160,0.08)",  icon:"◈"  },
+  "Google":  { color:"#ea4335", bg:"rgba(234,67,53,0.08)",  icon:"G"  },
+  "Sony":    { color:"#222",    bg:"rgba(34,34,34,0.08)",   icon:"S"  },
+  "Sharp":   { color:"#003087", bg:"rgba(0,48,135,0.08)",   icon:"⬡"  },
+  "FCNT":    { color:"#e65100", bg:"rgba(230,81,0,0.08)",   icon:"F"  },
+  "OPPO":    { color:"#1d8348", bg:"rgba(29,131,72,0.08)",  icon:"O"  },
+  "Motorola":{ color:"#d32f2f", bg:"rgba(211,47,47,0.08)",  icon:"M"  },
+  "Xiaomi":  { color:"#ff6900", bg:"rgba(255,105,0,0.08)",  icon:"小"  },
+  "Kyocera": { color:"#1565c0", bg:"rgba(21,101,192,0.08)", icon:"K"  },
+  "Brain":   { color:"#6a1b9a", bg:"rgba(106,27,154,0.08)", icon:"AI" },
+  "Nothing": { color:"#333",    bg:"rgba(51,51,51,0.08)",   icon:"∅"  },
+};
+
+const SMARTPHONES = [
+  { id:"ip17",    name:"iPhone 17",             maker:"Apple",   os:"iOS",     priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:3, performance:5, tags:["ハイエンド","高性能カメラ","軽量"],        note:"2025年9月発売。最新フラグシップ。幅広い人におすすめの定番モデル。" },
+  { id:"ip17pro", name:"iPhone 17 Pro",         maker:"Apple",   os:"iOS",     priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","薄型"],        note:"2025年9月発売。カメラ・動画にとことんこだわりたい人向けの最上位モデル。" },
+  { id:"ip17e",   name:"iPhone 17e",            maker:"Apple",   os:"iOS",     priceRange:"💰💰",   budget:"mid",  size:"compact", camera:3, battery:3, performance:4, tags:["ミドルレンジ","コンパクト","軽量"],        note:"2026年3月発売。iPhoneの中でお手頃価格。シンプルに使いたい人・初iPhoneの人に。" },
+  { id:"ip16",    name:"iPhone 16",             maker:"Apple",   os:"iOS",     priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","AI機能"],      note:"2024年9月発売。iPhone 17登場で値こなれ感が出てきたお得な1台。" },
+  { id:"gs26",    name:"Galaxy S26",            maker:"Samsung", os:"Android", priceRange:"💰💰💰", budget:"high", size:"compact", camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","AI機能"],      note:"2025年2月発売。王道ハイエンドAndroid。軽量薄型でカメラも超優秀。" },
+  { id:"gs26p",   name:"Galaxy S26+",           maker:"Samsung", os:"Android", priceRange:"💰💰💰", budget:"high", size:"large",   camera:5, battery:5, performance:5, tags:["ハイエンド","大画面","大容量バッテリー"],  note:"2025年2月発売。S26より大画面でバッテリー容量も大きめ。" },
+  { id:"gs26u",   name:"Galaxy S26 Ultra",      maker:"Samsung", os:"Android", priceRange:"💰💰💰", budget:"high", size:"large",   camera:5, battery:5, performance:5, tags:["ハイエンド","高性能カメラ","大画面"],      note:"2025年2月発売。Sペン内蔵の最上位Galaxy。プロ志向の方に。" },
+  { id:"ga36",    name:"Galaxy A36 5G",         maker:"Samsung", os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:4, battery:4, performance:3, tags:["ミドルレンジ","大容量バッテリー","AI機能"], note:"2025年6月発売。コスパ良くカメラも優秀。Galaxy AIの一部機能も使える。" },
+  { id:"ga25",    name:"Galaxy A25 5G",         maker:"Samsung", os:"Android", priceRange:"💰",     budget:"low",  size:"normal",  camera:3, battery:4, performance:2, tags:["ローエンド","大画面","大容量バッテリー"],  note:"エントリー価格帯でも5G対応のGalaxy入門機。" },
+  { id:"gzflip7", name:"Galaxy Z Flip7",        maker:"Samsung", os:"Android", priceRange:"💰💰💰", budget:"high", size:"compact", camera:4, battery:3, performance:5, tags:["ハイエンド","折りたたみ","コンパクト"],    note:"2025年発売。縦折りデザインでポケットにスッキリ収まる人気の折りたたみ。" },
+  { id:"gzfold7", name:"Galaxy Z Fold7",        maker:"Samsung", os:"Android", priceRange:"💰💰💰", budget:"high", size:"large",   camera:4, battery:4, performance:5, tags:["ハイエンド","折りたたみ","大画面"],        note:"2025年発売。開くとタブレット級の大画面に。マルチタスク派に最高の1台。" },
+  { id:"px10",    name:"Google Pixel 10",       maker:"Google",  os:"Android", priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:4, performance:5, tags:["ハイエンド","AI機能","高性能カメラ"],      note:"2025年8月発売。AI機能が突出。楽天モバイル・ahamoとの相性が特に良い。" },
+  { id:"px10a",   name:"Google Pixel 10a",      maker:"Google",  os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:4, battery:4, performance:4, tags:["ミドルレンジ","高性能カメラ","AI機能"],    note:"2025年発売。Pixelのコスパモデル。AI機能はそのままに価格を抑えた1台。" },
+  { id:"xp1viii", name:"Xperia 1 VIII",         maker:"Sony",    os:"Android", priceRange:"💰💰💰", budget:"high", size:"large",   camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","国産"],        note:"2026年発売。α連携カメラ＋ハイレゾ音源対応。Sony好きの究極の最新モデル。" },
+  { id:"xp1vii",  name:"Xperia 1 VII",          maker:"Sony",    os:"Android", priceRange:"💰💰💰", budget:"high", size:"large",   camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","国産"],        note:"2025年6月発売。Xperiaファン・写真・音楽好きには唯一無二の存在。" },
+  { id:"xp10vii", name:"Xperia 10 VII",         maker:"Sony",    os:"Android", priceRange:"💰💰",   budget:"mid",  size:"compact", camera:3, battery:4, performance:3, tags:["ミドルレンジ","コンパクト","軽量"],        note:"2025年10月発売。軽量コンパクトで日常使いに最適なミドルレンジ。" },
+  { id:"aqr10",   name:"AQUOS R10",             maker:"Sharp",   os:"Android", priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","国産"],        note:"2025年発売。240Hz対応のプロ仕様ディスプレイ。国産ハイエンドの雄。" },
+  { id:"aq10",    name:"AQUOS sense10",         maker:"Sharp",   os:"Android", priceRange:"💰💰",   budget:"mid",  size:"compact", camera:3, battery:4, performance:3, tags:["ミドルレンジ","大容量バッテリー","防水"],  note:"2025年11月発売。国産コスパ最強。防水・おサイフ対応でバランス抜群。" },
+  { id:"aqw5",    name:"AQUOS wish5",           maker:"Sharp",   os:"Android", priceRange:"💰",     budget:"low",  size:"compact", camera:2, battery:3, performance:2, tags:["ローエンド","コンパクト","防水"],          note:"国産エントリーモデル。防水・おサイフ対応でシンプルに使いたい人向け。" },
+  { id:"opfx9",   name:"OPPO Find X9",          maker:"OPPO",    os:"Android", priceRange:"💰💰💰", budget:"high", size:"normal",  camera:5, battery:4, performance:5, tags:["ハイエンド","高性能カメラ","薄型"],        note:"2025年12月発売。Hasselblad共同開発カメラ搭載のOPPOフラグシップ。" },
+  { id:"oppa5",   name:"OPPO A5 5G",            maker:"OPPO",    os:"Android", priceRange:"💰",     budget:"low",  size:"large",   camera:2, battery:5, performance:2, tags:["ローエンド","大容量バッテリー","大画面"],  note:"とにかく電池持ちを重視したい人に。コストを抑えてスマホを持ちたい人向け。" },
+  { id:"razr60u", name:"motorola razr 60 ULTRA",maker:"Motorola",os:"Android", priceRange:"💰💰💰", budget:"high", size:"compact", camera:4, battery:3, performance:5, tags:["ハイエンド","折りたたみ","高性能カメラ"],  note:"2025年12月発売。大型外部ディスプレイと優秀なカメラを備えた縦折りスマホ。" },
+  { id:"redmi15", name:"Redmi 15",              maker:"Xiaomi",  os:"Android", priceRange:"💰",     budget:"low",  size:"large",   camera:2, battery:5, performance:2, tags:["ローエンド","大容量バッテリー","大画面"],  note:"Xiaomiのコスパ最強モデル。格安SIMとの組み合わせで維持費を最小限に。" },
+  { id:"torq",    name:"TORQUE G07",            maker:"Kyocera", os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:3, battery:4, performance:3, tags:["ミドルレンジ","タフネス","防水"],          note:"au限定のタフネスモデル。MIL規格準拠で落下・水没・砂塵に強い現場の味方。" },
+  { id:"basio3",  name:"BASIO active3",         maker:"Kyocera", os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:2, battery:3, performance:2, tags:["ミドルレンジ","シニア向け","防水"],        note:"au向けのシニアスマホ。大きな文字と使いやすいUIで初めてのスマホにも最適。" },
+  { id:"rakuten", name:"らくらくスマートフォン Lite MR01",maker:"FCNT",os:"Android",priceRange:"💰💰",budget:"mid",size:"normal",camera:2,battery:3,performance:2,tags:["ミドルレンジ","シニア向け","大画面"],note:"2024年12月発売。6.1インチ大画面でシンプル操作。docomo・au・SoftBank・UQ mobileで取扱。" },
+  { id:"arwe2",   name:"arrows We2",            maker:"FCNT",    os:"Android", priceRange:"💰",     budget:"low",  size:"compact", camera:2, battery:3, performance:2, tags:["ローエンド","シニア向け","軽量"],          note:"軽量コンパクトで使いやすいエントリーモデル。シンプルホーム搭載。" },
+  { id:"arwe3",   name:"arrows We3",            maker:"FCNT",    os:"Android", priceRange:"💰",     budget:"low",  size:"compact", camera:2, battery:3, performance:2, tags:["ローエンド","シニア向け","軽量"],          note:"arrows We2の後継モデル。軽量コンパクトで使いやすいエントリーモデル。" },
+  { id:"aralpha", name:"arrows ALpha",          maker:"FCNT",    os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:3, battery:4, performance:3, tags:["ミドルレンジ","防水","国産"],              note:"FCNTのarrowsハイエンドモデル。国産ならではの安心感と長期サポート。" },
+  { id:"natai",   name:"Natural AI Phone",      maker:"Brain",   os:"Android", priceRange:"💰💰💰", budget:"high", size:"normal",  camera:3, battery:4, performance:5, tags:["ハイエンド","AI機能","薄型"],              note:"2026年4月発売・SoftBank1年間独占。AIがアプリを横断して操作する次世代スマホ。" },
+  { id:"nth4ap",  name:"Nothing Phone (4a) Pro",maker:"Nothing", os:"Android", priceRange:"💰💰",   budget:"mid",  size:"normal",  camera:3, battery:4, performance:3, tags:["ミドルレンジ","薄型","AI機能"],            note:"2026年4月発売・楽天モバイル限定。背面LEDが光る唯一無二のデザイン。" },
+];
+
+const PHONE_QUESTIONS = [
+  { id:"priority", multi:true,  sub:"STEP 1", q:"重視したい項目は？",
+    opts:[
+      { val:"camera",      icon:"📷", label:"カメラ",    desc:"写真・動画にこだわりたい" },
+      { val:"battery",     icon:"🔋", label:"バッテリー", desc:"電池切れが心配な方" },
+      { val:"performance", icon:"⚡", label:"処理能力",   desc:"ゲーム・動画編集もサクサク" },
+    ]},
+  { id:"size",     multi:false, sub:"STEP 2", q:"サイズの希望は？",
+    opts:[
+      { val:"compact", icon:"🤏", label:"コンパクト",   desc:"片手で使いやすい" },
+      { val:"large",   icon:"📺", label:"大きめでOK",   desc:"画面が広い方が好き" },
+      { val:"any",     icon:"🤷", label:"どっちでもOK", desc:"こだわりなし" },
+    ]},
+  { id:"budget",   multi:false, sub:"STEP 3", q:"予算はどのくらい？",
+    opts:[
+      { val:"low",  icon:"💰",    label:"安く抑えたい",       desc:"〜5万円台" },
+      { val:"mid",  icon:"💰💰",  label:"多少はかけてもいい",  desc:"6〜10万円くらい" },
+      { val:"high", icon:"💰💰💰",label:"こだわらない",        desc:"10万円超もOK" },
+    ]},
+  { id:"os",       multi:false, sub:"STEP 4", q:"OSの希望は？",
+    opts:[
+      { val:"iOS",     icon:"🍎", label:"iPhoneがいい",   desc:"使い慣れてるし安心" },
+      { val:"Android", icon:"🤖", label:"Androidでも平気", desc:"選択肢が広い方がいい" },
+      { val:"any",     icon:"🤷", label:"どっちでもOK",   desc:"おすすめに従う" },
+    ]},
+];
+
+const PHONE_CATEGORIES = [
+  { id:"high", icon:"👑", label:"ハイエンド", color:"#b8860b", desc:"スペック・カメラ・性能にとことんこだわりたい方へ",
+    phones:[
+      { name:"iPhone 17 Pro",    maker:"Apple",   os:"iOS",     price:"💰💰💰", tags:["ハイエンド","高性能カメラ","薄型"],    note:"2025年9月発売。トリプルカメラ＋A19 Pro搭載。iPhoneの頂点。" },
+      { name:"iPhone 17",        maker:"Apple",   os:"iOS",     price:"💰💰💰", tags:["ハイエンド","高性能カメラ","軽量"],    note:"2025年9月発売。最新フラグシップ。幅広い人に定番の1台。" },
+      { name:"iPhone 16",        maker:"Apple",   os:"iOS",     price:"💰💰💰", tags:["ハイエンド","高性能カメラ","AI機能"],  note:"2024年9月発売。iPhone 17登場で値こなれ感が出てきたお得な1台。" },
+      { name:"Galaxy S26 Ultra", maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","大画面"],  note:"2025年2月発売。Sペン内蔵の最上位Galaxy。プロ志向の方に。" },
+      { name:"Galaxy S26+",      maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","大画面","大容量バッテリー"],note:"2025年2月発売。S26より大画面でバッテリー容量も大きめ。" },
+      { name:"Galaxy S26",       maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","AI機能"],  note:"2025年2月発売。王道ハイエンドAndroid。軽量薄型で優秀なカメラ。" },
+      { name:"Google Pixel 10",  maker:"Google",  os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","AI機能"],  note:"2025年8月発売。AI機能が突出。消しゴムマジックなどPixelならではの機能が豊富。" },
+      { name:"Xperia 1 VIII",    maker:"Sony",    os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","国産"],    note:"2026年発売。α連携カメラ＋ハイレゾ音源対応。Sony好きの究極の最新モデル。" },
+      { name:"Xperia 1 VII",     maker:"Sony",    os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","国産"],    note:"2025年6月発売。α連携カメラ＋ハイレゾ音源対応。Sony好きの究極の1台。" },
+      { name:"OPPO Find X9",     maker:"OPPO",    os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","薄型"],    note:"2025年12月発売。Hasselblad共同開発カメラ搭載のOPPOフラグシップ。" },
+      { name:"AQUOS R10",        maker:"Sharp",   os:"Android", price:"💰💰💰", tags:["ハイエンド","高性能カメラ","国産"],    note:"2025年発売。240Hz対応のプロ仕様ディスプレイ。国産ハイエンドの雄。" },
+      { name:"Natural AI Phone", maker:"Brain",   os:"Android", price:"💰💰💰", tags:["ハイエンド","AI機能","薄型"],          note:"2026年4月発売・SoftBank1年間独占。AIがアプリを横断して操作する次世代スマホ。" },
+    ]},
+  { id:"mid", icon:"💰", label:"ミドルレンジ・コスパ", color:"#2e7d32", desc:"コスパよく必要十分なスペックを求める方へ",
+    phones:[
+      { name:"iPhone 17e",       maker:"Apple",   os:"iOS",     price:"💰💰",   tags:["ミドルレンジ","コンパクト","軽量"],    note:"2026年3月発売。iPhoneの中でお手頃価格。初iPhoneの人に最適。" },
+      { name:"Galaxy A57",       maker:"Samsung", os:"Android", price:"💰💰",   tags:["ミドルレンジ","高性能カメラ","大容量バッテリー"],note:"2025年発売。docomo・SoftBank取扱。コスパ良くカメラも優秀なAシリーズ。" },
+      { name:"Galaxy A36 5G",    maker:"Samsung", os:"Android", price:"💰💰",   tags:["ミドルレンジ","大容量バッテリー","AI機能"],note:"2025年6月発売。Galaxy AIの一部機能が使えるコスパモデル。" },
+      { name:"Galaxy A25 5G",    maker:"Samsung", os:"Android", price:"💰",     tags:["ローエンド","大画面","大容量バッテリー"],note:"エントリー価格帯でも5G対応のGalaxy入門機。" },
+      { name:"Google Pixel 10a", maker:"Google",  os:"Android", price:"💰💰",   tags:["ミドルレンジ","高性能カメラ","AI機能"], note:"2025年発売。Pixelのコスパモデル。AI機能はそのままに価格を抑えた1台。" },
+      { name:"AQUOS wish5",      maker:"Sharp",   os:"Android", price:"💰",     tags:["ローエンド","コンパクト","防水"],       note:"国産エントリーモデル。防水・おサイフ対応でシンプルに使いたい人向け。" },
+      { name:"AQUOS sense10",    maker:"Sharp",   os:"Android", price:"💰💰",   tags:["ミドルレンジ","大容量バッテリー","防水"],note:"2025年11月発売。国産コスパ最強。防水・おサイフ対応でバランス抜群。" },
+      { name:"Xperia 10 VII",    maker:"Sony",    os:"Android", price:"💰💰",   tags:["ミドルレンジ","コンパクト","軽量"],     note:"2025年10月発売。軽量コンパクトで日常使いに最適なミドルレンジ。" },
+      { name:"Redmi 15",         maker:"Xiaomi",  os:"Android", price:"💰",     tags:["ローエンド","大容量バッテリー","大画面"],note:"Xiaomiのコスパ最強モデル。格安SIMとの組み合わせで維持費を最小限に。" },
+      { name:"OPPO A5 5G",       maker:"OPPO",    os:"Android", price:"💰",     tags:["ローエンド","大容量バッテリー","大画面"],note:"6000mAhの超大容量バッテリー。電池持ちを最優先したい人に。" },
+      { name:"Nothing Phone (4a) Pro",maker:"Nothing",os:"Android",price:"💰💰",tags:["ミドルレンジ","薄型","AI機能"],         note:"2026年4月発売・楽天モバイル限定。背面LEDが光る唯一無二のデザイン。" },
+      { name:"arrows ALpha",     maker:"FCNT",    os:"Android", price:"💰💰",   tags:["ミドルレンジ","防水","国産"],            note:"FCNTのarrowsハイエンドモデル。国産ならではの安心感と長期サポート。" },
+    ]},
+  { id:"ai", icon:"🤖", label:"AI特化", color:"#6a1b9a", desc:"最新のAI機能をフル活用したい方へ",
+    phones:[
+      { name:"Natural AI Phone", maker:"Brain",   os:"Android", price:"💰💰💰", tags:["ハイエンド","AI機能","薄型"],          note:"2026年4月発売・SoftBank1年間独占。AIがアプリを横断して操作する次世代スマホ。" },
+      { name:"Google Pixel 10",  maker:"Google",  os:"Android", price:"💰💰💰", tags:["ハイエンド","AI機能","高性能カメラ"],  note:"Tensor G5搭載。消しゴムマジック・リアルタイム翻訳などAI機能が豊富。" },
+      { name:"Galaxy S26",       maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","AI機能","高性能カメラ"],  note:"Galaxy AI搭載。かこって検索など日常で使えるAI機能が充実。" },
+    ]},
+  { id:"tough", icon:"🦺", label:"タフネス", color:"#bf360c", desc:"アウトドアや現場仕事など過酷な環境で使いたい方へ",
+    phones:[
+      { name:"TORQUE G07",       maker:"Kyocera", os:"Android", price:"💰💰",   tags:["ミドルレンジ","タフネス","防水"],       note:"au限定のタフネスモデル。MIL規格準拠で落下・水没・砂塵に強い現場の味方。" },
+    ]},
+  { id:"senior", icon:"👴", label:"シニア向け", color:"#1565c0", desc:"シンプルで使いやすいスマホをお探しの方・ご家族へ",
+    phones:[
+      { name:"らくらくスマートフォン Lite MR01",maker:"FCNT",os:"Android",price:"💰💰",tags:["ミドルレンジ","シニア向け","大画面"],note:"2024年12月発売。6.1インチ大画面でシンプル操作。docomo・au・SoftBank・UQ mobileで取扱。" },
+      { name:"BASIO active3",    maker:"Kyocera", os:"Android", price:"💰💰",   tags:["ミドルレンジ","シニア向け","防水"],     note:"au向けのシニアスマホ。大きな文字と使いやすいUIで初めてのスマホにも最適。" },
+      { name:"arrows We2",       maker:"FCNT",    os:"Android", price:"💰",     tags:["ローエンド","シニア向け","軽量"],       note:"軽量コンパクトで使いやすいエントリーモデル。シンプルホーム搭載。" },
+      { name:"arrows We3",       maker:"FCNT",    os:"Android", price:"💰",     tags:["ローエンド","シニア向け","軽量"],       note:"arrows We2の後継モデル。軽量コンパクトで使いやすいエントリーモデル。" },
+    ]},
+  { id:"fold", icon:"🔄", label:"折りたたみ", color:"#00695c", desc:"コンパクトに持ち歩いて大画面を楽しみたい方へ",
+    phones:[
+      { name:"Galaxy Z Flip7",   maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","折りたたみ","コンパクト"],  note:"2025年発売。縦折りデザインでポケットにスッキリ収まる人気の折りたたみ。" },
+      { name:"Galaxy Z Fold7",   maker:"Samsung", os:"Android", price:"💰💰💰", tags:["ハイエンド","折りたたみ","大画面"],      note:"2025年発売。開くとタブレット級の大画面に。マルチタスク派に最高の1台。" },
+      { name:"motorola razr 60 ULTRA",maker:"Motorola",os:"Android",price:"💰💰💰",tags:["ハイエンド","折りたたみ","高性能カメラ"],note:"2025年12月発売。大型外部ディスプレイと優秀なカメラを備えた縦折りスマホ。" },
+    ]},
+];
+
+function diagnosePhone(answers) {
+  const priority = answers.priority || [];
+  const { size, budget, os } = answers;
+  const scored = SMARTPHONES.map(p => {
+    let score = 0, penalty = 0;
+    if (os==="iOS"     && p.os!=="iOS")     penalty += 10;
+    if (os==="Android" && p.os!=="Android") penalty += 10;
+    if (budget==="low"  && p.budget!=="low")  penalty += 5;
+    if (budget==="mid"  && p.budget==="high") penalty += 3;
+    if (size==="compact" && p.size==="large")   penalty += 2;
+    if (size==="large"   && p.size==="compact") penalty += 1;
+    if (priority.includes("camera"))      score += p.camera      * 2;
+    if (priority.includes("battery"))     score += p.battery     * 2;
+    if (priority.includes("performance")) score += p.performance * 2;
+    if (priority.length===0) score += (p.camera + p.battery + p.performance);
+    return { ...p, score: score - penalty };
+  }).sort((a,b)=>b.score-a.score);
+  return scored.slice(0,5);
+}
+
+function CategoryPhoneCard({ phone, onGoDiagnose }) {
+  const m = MAKER_INFO[phone.maker] || { color:"#888", bg:"rgba(136,136,136,0.08)", icon:"?" };
+  return (
+    <div style={{borderRadius:12,border:`1px solid #d0e4f7`,background:"#fff",marginBottom:8,overflow:"hidden"}}>
+      <div style={{padding:"12px 14px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
+          <div style={{width:38,height:38,borderRadius:9,background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:14,fontWeight:900,color:"#fff",flexShrink:0}}>{m.icon}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:13,fontWeight:900,color:"#1a2a3a"}}>{phone.name}</div>
+            <div style={{fontSize:10,color:"#607d8b",marginTop:1}}>{phone.maker} · {phone.os}</div>
+          </div>
+          <div style={{fontSize:18,flexShrink:0}}>{phone.price}</div>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:6}}>
+          {phone.tags.map(t=>(<span key={t} style={{fontSize:9,padding:"2px 7px",borderRadius:4,background:m.bg,border:`1px solid ${m.color}44`,color:m.color,fontWeight:700}}>{t}</span>))}
+        </div>
+        <div style={{fontSize:10,color:"#607d8b",lineHeight:1.6}}>{phone.note}</div>
+      </div>
+      <button onClick={onGoDiagnose} style={{display:"block",width:"100%",padding:"10px",background:`linear-gradient(135deg,${m.color},${m.color}bb)`,border:"none",color:"#fff",fontSize:11,fontWeight:900,cursor:"pointer",fontFamily:"inherit"}}>
+        🔍 このスマホに合うプランを診断 →
+      </button>
+    </div>
+  );
+}
+
+function CategorySection({ cat, onGoDiagnose }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{marginBottom:10}}>
+      <button onClick={()=>setOpen(o=>!o)} style={{width:"100%",padding:"14px 16px",borderRadius:12,border:`1.5px solid ${cat.color}44`,background:`linear-gradient(135deg,${cat.color}11,${cat.color}06)`,cursor:"pointer",fontFamily:"inherit",textAlign:"left",display:"flex",alignItems:"center",gap:10}}>
+        <span style={{fontSize:22}}>{cat.icon}</span>
+        <div style={{flex:1}}>
+          <div style={{fontSize:15,fontWeight:900,color:cat.color}}>{cat.label}</div>
+          <div style={{fontSize:10,color:"#607d8b",marginTop:2}}>{cat.desc}</div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+          <span style={{fontSize:10,color:"#607d8b"}}>{cat.phones.length}機種</span>
+          <span style={{fontSize:14,color:cat.color,fontWeight:900}}>{open?"▲":"▼"}</span>
+        </div>
+      </button>
+      {open && (
+        <div style={{marginTop:8,paddingLeft:4}}>
+          {cat.phones.map(p=>(<CategoryPhoneCard key={p.name} phone={p} onGoDiagnose={onGoDiagnose}/>))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SmartphoneCard({ phone, rank, onGoDiagnose }) {
+  const m = MAKER_INFO[phone.maker] || { color:"#888", bg:"rgba(136,136,136,0.08)", icon:"?" };
+  const isTop = rank===0;
+  return (
+    <div style={{borderRadius:14,marginBottom:10,overflow:"hidden",border:`1px solid #d0e4f7`,background:"#fff"}}>
+      <div style={{background:"#f0f7ff",padding:"6px 14px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <span style={{fontSize:11,fontWeight:900,color:"#607d8b",letterSpacing:1}}>おすすめ</span>
+        <span style={{fontSize:10,color:"#607d8b"}}>{phone.os}</span>
+      </div>
+      <div style={{padding:"14px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+          <div style={{width:44,height:44,borderRadius:10,background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18,fontWeight:900,color:"#fff",flexShrink:0}}>{m.icon}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:14,fontWeight:900,color:"#1a2a3a"}}>{phone.name}</div>
+            <div style={{fontSize:11,color:"#607d8b",marginTop:2}}>{phone.maker}</div>
+          </div>
+          <div style={{textAlign:"right",flexShrink:0}}>
+            <div style={{fontSize:24,lineHeight:1}}>{phone.priceRange}</div>
+            <div style={{fontSize:9,color:"#607d8b",marginTop:2}}>価格帯</div>
+          </div>
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:8}}>
+          {phone.tags.map(t=>(<span key={t} style={{fontSize:10,padding:"2px 7px",borderRadius:4,background:m.bg,border:`1px solid ${m.color}44`,color:m.color,fontWeight:700}}>{t}</span>))}
+        </div>
+        <div style={{fontSize:11,color:"#607d8b",lineHeight:1.7,marginBottom:10}}>{phone.note}</div>
+        <button onClick={onGoDiagnose} style={{display:"block",width:"100%",padding:"12px",background:`linear-gradient(135deg,${m.color},${m.color}bb)`,borderRadius:10,textAlign:"center",border:"none",color:"#fff",fontSize:13,fontWeight:900,cursor:"pointer",fontFamily:"inherit"}}>
+          🔍 このスマホに合うプランを診断 →
+        </button>
+      </div>
+    </div>
+  );
+}
+// ===== スマホ診断データ ここまで =====
+
+// 表示料金の条件（基本料金と、どの割引を使った金額か）
+const FAMILY3_DCM = "家族3回線・光・dカードGOLD等の割引後";
+const FAMILY3_AU  = "家族3人・光・au PAYカードの割引後";
+const FAMILY3_SB  = "家族3人・光・PayPayゴールドの割引後";
+const PRICE_INFO = {
+  dcm_max_s:[5698,FAMILY3_DCM], dcm_max_m:[6798,FAMILY3_DCM], dcm_max_l:[8448,FAMILY3_DCM],
+  dcm_mini2_6:[3278,"家族2回線・光・dカードGOLD等の割引後"], dcm_mini2_12:[4598,"家族2回線・光・dカードGOLD等の割引後"],
+  dcm_debut_u15_s:[null,"割引前の料金（親子割・dカード割で最大1年間858円）"], dcm_debut_u15_l:[null,"割引前の料金（親子割・dカード割で最大1年間858円）"],
+  au_value:[8008,FAMILY3_AU], au_mini_1:[4928,FAMILY3_AU], au_mini_3:[6578,FAMILY3_AU], au_mini_5:[8228,FAMILY3_AU],
+  au_u18_s:[2398,FAMILY3_AU], au_u18_l:[4048,FAMILY3_AU], au_senior:[4048,"光・au PAYカードの割引後"],
+  uq_komikomi:[null,"割引前の料金（おトク割で最大13カ月間3,168円）"],
+  uq_toku_s:[4048,"光・au PAYカード・〜5GB割の割引後"], uq_toku_l:[4048,"光・au PAYカードの割引後"],
+  sb_unlimited:[8008,FAMILY3_SB], sb_mini1:[5258,FAMILY3_SB], sb_mini2:[6358,FAMILY3_SB],
+  sb_debut4:[1958,"家族3人・PayPayゴールドの割引後"], sb_debut20:[4246,"家族3人・PayPayゴールドの割引後"],
+  ym_s:[3278,"光・PayPayカードの割引後"], ym_m:[4378,"光・PayPayカードの割引後"], ym_l:[5478,"光・PayPayカードの割引後"],
+};
+function priceInfo(plan) {
+  const i = PRICE_INFO[plan.id];
+  if (i) return { base:i[0], cond:i[1] };
+  if (plan.carrier==="povo") return { base:null, cond: /_30d$/.test(plan.id) ? "トッピング料金" : "30日あたりの換算" };
+  return { base:null, cond:"割引の条件なし" };
+}
+function PriceCond({ plan, align="right" }) {
+  const { base, cond } = priceInfo(plan);
+  return (
+    <div style={{fontSize:9,color:C.sub,lineHeight:1.4,marginTop:3,textAlign:align}}>
+      {base && base!==plan.price && <span>基本{base.toLocaleString()}円 → </span>}{cond}
+    </div>
+  );
+}
+
+// 注意書きを「。」ごとの箇条書きにする
+function NoteList({ note, fontSize=11 }) {
+  const items = (note||"").split("。").map(s=>s.trim()).filter(Boolean);
+  if (!items.length) return null;
+  return (
+    <ul style={{margin:0,paddingLeft:16,fontSize,color:C.text,lineHeight:1.6}}>
+      {items.map((t,i)=>(<li key={i} style={{marginBottom:2}}>{t}</li>))}
+    </ul>
+  );
+}
+
+// プラン1行（一覧用）
+function PlanRow({ plan, showCallType=true, showCarrier=false }) {
+  const [open, setOpen] = useState(false);
+  const cs = CARRIER_STYLE[plan.carrier]||{color:"#888",bg:"rgba(136,136,136,0.07)",icon:"?"};
+  const affUrl = AFFILIATE[plan.carrier];
+  return (
+    <div style={{background:C.card, borderTop:`1px solid ${C.border}`, padding:"12px 14px"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6,gap:8}}>
+        <div style={{flex:1,minWidth:0}}>
+          {showCarrier && (
+            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3}}>
+              <span style={{fontSize:9,fontWeight:900,color:"#fff",background:cs.color,borderRadius:4,padding:"1px 5px"}}>{cs.icon}</span>
+              <span style={{fontSize:11,fontWeight:700,color:cs.color}}>{plan.carrier}</span>
+            </div>
+          )}
+          <div style={{fontSize:13,fontWeight:700}}>{plan.name}</div>
+          <div style={{fontSize:10,color:C.sub,marginTop:2}}>
+            {showCallType ? `${plan.callType} · ${plan.network}` : `📡 ${plan.network}`}
+          </div>
+        </div>
+        <div style={{textAlign:"right",flexShrink:0,maxWidth:150}}>
+          <div style={{fontSize:22,fontWeight:900,color:cs.color,lineHeight:1}}>{plan.price.toLocaleString()}<span style={{fontSize:10,fontWeight:400,color:C.sub}}> 円/月</span></div>
+          <PriceCond plan={plan}/>
+        </div>
+      </div>
+      <div style={{display:"flex",flexWrap:"wrap",gap:4,alignItems:"center"}}>
+        <span style={{fontSize:10,padding:"2px 6px",borderRadius:4,background:C.card2,border:`1px solid ${C.border}`,color:C.sub}}>
+          {plan.lowSpeed?"使い放題（速度制限あり）":plan.gb>=9999?"無制限":plan.gb+"GB"}
+        </span>
+        {(plan.features||[]).slice(0,2).map(f=>(
+          <span key={f} style={{fontSize:10,padding:"2px 6px",borderRadius:4,background:cs.bg,border:`1px solid ${cs.color}44`,color:cs.color}}>{f}</span>
+        ))}
+        {plan.note && (
+          <button onClick={()=>setOpen(o=>!o)} style={{marginLeft:"auto",fontSize:10,color:C.sub,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",padding:0}}>
+            {open?"▲ 閉じる":"▼ 詳細"}
+          </button>
+        )}
+      </div>
+      {open && plan.note && (
+        <div style={{marginTop:8,background:C.card2,borderRadius:8,padding:"8px 10px"}}>
+          <NoteList note={plan.note} fontSize={10}/>
+        </div>
+      )}
+      {showCarrier && affUrl && (
+        <a href={affUrl} target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:8,fontSize:11,fontWeight:700,color:cs.color,textDecoration:"none"}}>{plan.carrier} 公式サイト →</a>
+      )}
+    </div>
+  );
+}
+
+// キャリアグループ（折りたたみ）コンポーネント
+function CarrierGroup({ carrier, plans, showCallType=true }) {
+  const [open, setOpen] = useState(false);
+  const cs = CARRIER_STYLE[carrier]||{color:"#888",bg:"rgba(136,136,136,0.07)",icon:"?"};
+  const affUrl = AFFILIATE[carrier];
+  return (
+    <div style={{marginBottom:8}}>
+      <button onClick={()=>setOpen(o=>!o)} style={{
+        width:"100%", display:"flex", alignItems:"center", gap:10,
+        padding:"10px 12px", background:C.card2,
+        borderRadius: open ? "10px 10px 0 0" : 10,
+        border:`1px solid ${open?cs.color:C.border}`,
+        cursor:"pointer", fontFamily:"inherit",
+      }}>
+        <div style={{
+          width:36,height:36,borderRadius:8,background:cs.color,
+          display:"flex",alignItems:"center",justifyContent:"center",
+          fontSize:11,fontWeight:900,color:"#fff",flexShrink:0,
+        }}>{cs.icon}</div>
+        <div style={{flex:1, textAlign:"left"}}>
+          <div style={{fontSize:14,fontWeight:900,color:C.text}}>{carrier}</div>
+          <div style={{fontSize:10,color:C.sub}}>{plans.length}プラン</div>
+        </div>
+        {affUrl&&(
+          <a href={affUrl} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{
+            fontSize:11,fontWeight:700,color:cs.color,
+            textDecoration:"none",border:`1px solid ${cs.color}`,
+            padding:"4px 10px",borderRadius:20,
+          }}>公式 →</a>
+        )}
+        <span style={{fontSize:11,color:C.sub,marginLeft:4}}>{open?"▲":"▼"}</span>
+      </button>
+      {open && (
+        <div style={{border:`1px solid ${cs.color}`,borderTop:"none",borderRadius:"0 0 10px 10px",overflow:"hidden",marginBottom:8}}>
+          {plans.map(plan=>(
+            <PlanRow key={plan.id} plan={plan} showCallType={showCallType}/>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// 回答とプランの内容から、選んだ理由を文章にする（外部通信なし）
+function answerLabel(id, answers) {
+  const q = QUESTIONS.find(x=>x.id===id);
+  const o = q && q.opts.find(x=>x.val===answers[id]);
+  return o ? o.label.replace(/\n/g," ") : "";
+}
+
+function planReasons(plan, a) {
+  const r = [];
+  const cl = callLevel(plan);
+  const gbText = plan.lowSpeed ? "速度制限つきの使い放題" : plan.gb>=9999 ? "データ無制限" : `月${plan.gb}GB`;
+  if (a.budget==="low" && (plan.gb<=10 || plan.lowSpeed)) r.push(`${gbText}で、Wi-Fi中心の使い方に合う容量`);
+  else if (a.budget==="mid" && plan.gb>=5 && plan.gb<=20) r.push(`${gbText}で、普段使いにちょうどよい容量`);
+  else if (a.budget==="high" && plan.gb>=20 && !plan.lowSpeed) r.push(`${gbText}で、よく使う人も安心な容量`);
+  else if (a.budget==="any" && plan.gb>=30 && !plan.lowSpeed) r.push(`${gbText}で、たっぷり使える`);
+  if ((a.call==="heavy"||a.call==="work") && cl==="full") r.push("国内通話が無料・かけ放題");
+  else if ((a.call==="heavy"||a.call==="work"||a.call==="light") && (cl==="10"||cl==="5")) r.push(`${cl}分以内の通話が料金に込み`);
+  if (a.support==="store" && plan.support==="店舗") r.push("店舗で相談できる");
+  if (a.support==="online" && plan.support==="オンライン") r.push("オンラインで手続きが完結");
+  if (a.family==="yes" && ["docomo","au","SoftBank","UQ mobile","Y!mobile","楽天モバイル"].includes(plan.carrier)) r.push("家族割の対象");
+  if (plan.price<=1500) r.push(`月${plan.price.toLocaleString()}円から使える`);
+  return r.slice(0,3).join("・");
+}
+
+function buildExplain(answers, plans) {
+  const parts = [
+    `データは「${answerLabel("budget",answers)}」`,
+    `通話は「${answerLabel("call",answers)}」`,
+    `サポートは「${answerLabel("support",answers)}」`,
+  ];
+  return {
+    headline: "あなたの回答に合うプラン",
+    summary: `${parts.join("、")}という回答をもとに、条件に近い順で各社1プランずつ選びました。`,
+    comments: plans.map(p=>planReasons(p, answers)),
+  };
+}
+
+const CARRIER_STYLE = {
+  "docomo":     {color:"#e6001a",bg:"rgba(230,0,26,0.07)",    icon:"d"  },
+  "ahamo":      {color:"#000000",bg:"rgba(0,0,0,0.07)",       icon:"ah" },
+  "au":         {color:"#e87722",bg:"rgba(232,119,34,0.07)",  icon:"au" },
+  "povo":       {color:"#c8b400",bg:"rgba(200,180,0,0.07)",   icon:"pv" },
+  "SoftBank":   {color:"#1a56db",bg:"rgba(26,86,219,0.07)",   icon:"SB" },
+  "LINEMO":     {color:"#00a73c",bg:"rgba(0,167,60,0.07)",   icon:"LM" },
+  "UQ mobile":  {color:"#00b259",bg:"rgba(0,178,89,0.07)",    icon:"UQ" },
+  "Y!mobile":   {color:"#e20012",bg:"rgba(226,0,18,0.07)",    icon:"Y!" },
+  "楽天モバイル":{color:"#bf0000",bg:"rgba(191,0,0,0.07)",    icon:"R"  },
+  "IIJmio":     {color:"#005bac",bg:"rgba(0,91,172,0.07)",    icon:"IIJ"},
+  "mineo":      {color:"#f26522",bg:"rgba(242,101,34,0.07)",  icon:"mn" },
+  "NUROモバイル":{color:"#00a0e9",bg:"rgba(0,160,233,0.07)",  icon:"N"  },
+};
+
+const CAT = {mno:"大手キャリア",sub:"サブブランド",mvno:"格安SIM"};
+const C = {
+  bg:"#e8f4fd", card:"#ffffff", card2:"#d0e8f8", border:"#a8d0ef",
+  text:"#0d2137", sub:"#4a7fa5", accent:"#1565c0", accentG:"rgba(21,101,192,0.08)",
+  green:"#2e7d32", yellow:"#f57f17",
+};
+
+function AdBanner({ slotKey }) {
+  return null;
+}
+
+function OptionSection({ category, items }) {
+  const [open, setOpen] = useState(false);
+  const info = OPTIONS[category];
+  return (
+    <div style={{ marginTop:8, borderRadius:10, border:`1px solid ${C.border}`, overflow:"hidden" }}>
+      <button onClick={()=>setOpen(o=>!o)} style={{
+        width:"100%", background:C.card2, border:"none", padding:"10px 14px",
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+        cursor:"pointer", color:C.text, fontFamily:"inherit",
+      }}>
+        <span style={{fontSize:13,fontWeight:700}}>{info.icon} {info.label}</span>
+        <span style={{fontSize:11,color:C.sub}}>{open?"▲ 閉じる":"▼ 詳細"}</span>
+      </button>
+      {open && (
+        <div style={{background:C.card, padding:"10px 12px", display:"flex", flexDirection:"column", gap:8}}>
+          {items.map((item,i)=>(
+            <div key={i} style={{background:C.card2, borderRadius:8, padding:"10px 12px", border:`1px solid ${C.border}`}}>
+              <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4}}>
+                <span style={{fontSize:13,fontWeight:700}}>{item.name}</span>
+                <span style={{fontSize:14,fontWeight:900, color:item.price===0?C.green:C.accent}}>
+                  {item.price===0?"無料":`+${item.price.toLocaleString()}円/月`}
+                </span>
+              </div>
+              <div style={{fontSize:11,color:C.sub}}>{item.note}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PlanCard({ plan, rank, comment, answers }) {
+  const [open, setOpen] = useState(rank===1);
+  const cs = CARRIER_STYLE[plan.carrier]||{color:"#888",bg:"rgba(136,136,136,0.07)",icon:"?"};
+  const isTop = rank===1;
+  const affUrl = AFFILIATE[plan.carrier];
+  const optRecs = recommendOptions(plan, answers);
+
+  return (
+    <div style={{
+      borderRadius:14, border:`1px solid ${C.border}`,
+      background: C.card,
+      overflow:"hidden", marginBottom:10,
+    }}>
+      <div style={{
+        background: C.card2, padding:"6px 14px",
+        display:"flex", alignItems:"center", justifyContent:"space-between",
+      }}>
+        <span style={{fontSize:11,fontWeight:900,color:C.sub,letterSpacing:1}}>
+          おすすめ
+        </span>
+        <span style={{fontSize:10,color:C.sub}}>{CAT[plan.cat]||plan.cat}</span>
+      </div>
+      <div style={{padding:"14px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+          <div style={{
+            width:44,height:44,borderRadius:10,background:cs.color,
+            display:"flex",alignItems:"center",justifyContent:"center",
+            fontSize:12,fontWeight:900,color:"#fff",flexShrink:0,
+          }}>{cs.icon}</div>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:14,fontWeight:900}}>{plan.carrier}</div>
+            <div style={{fontSize:11,color:C.sub,marginTop:2}}>{plan.name}</div>
+          </div>
+          <div style={{textAlign:"right",flexShrink:0,maxWidth:160}}>
+            <div style={{fontSize:30,fontWeight:900,lineHeight:1,color:C.accent}}>
+              {plan.price.toLocaleString()}
+            </div>
+            <div style={{fontSize:10,color:C.sub}}>円/月（税込）</div>
+          </div>
+        </div>
+        <div style={{background:C.accentG,borderRadius:6,padding:"5px 10px",marginBottom:10,fontSize:11,color:C.text}}>
+          💴 {(()=>{ const {base,cond}=priceInfo(plan); return <>{base&&base!==plan.price?<>基本料金 {base.toLocaleString()}円 → <b>{cond}</b></>:<b>{cond}</b>}</>; })()}
+        </div>
+        {comment&&(
+          <div style={{
+            background:C.card2, borderRadius:8, padding:"8px 12px", marginBottom:10,
+            borderLeft:`3px solid ${cs.color}`, fontSize:12, color:C.text, lineHeight:1.65,
+          }}>
+            <span style={{color:cs.color,fontWeight:700,fontSize:10,marginRight:6}}>ポイント</span>
+            {comment}
+          </div>
+        )}
+        <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:8}}>
+          {[
+            plan.gb>=9999?"無制限":plan.gb+"GB",
+            plan.callType,
+            "📡 "+plan.network,
+            (plan.support==="店舗"?"🏪":"💻")+" "+plan.support,
+          ].map(t=>(
+            <span key={t} style={{
+              fontSize:10,padding:"2px 7px",borderRadius:4,
+              background:C.card2,border:`1px solid ${C.border}`,color:C.sub,
+            }}>{t}</span>
+          ))}
+        </div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:4,marginBottom:10}}>
+          {plan.features.map(f=>(
+            <span key={f} style={{
+              fontSize:10,padding:"2px 7px",borderRadius:4,
+              background:cs.bg,border:`1px solid ${cs.color}44`,color:cs.color,
+            }}>{f}</span>
+          ))}
+        </div>
+        <button onClick={()=>setOpen(o=>!o)} style={{
+          width:"100%",background:"none",border:`1px solid ${C.border}`,
+          borderRadius:7,padding:"7px",fontSize:11,color:C.sub,
+          cursor:"pointer",fontFamily:"inherit",marginBottom:open?10:0,
+        }}>
+          {open?"▲ 閉じる":"▼ 詳細・注意事項を見る"}
+        </button>
+        {open&&(
+          <div style={{background:C.card2,borderRadius:10,padding:"12px",marginBottom:10}}>
+            {plan.note&&(
+              <div style={{marginBottom:10,padding:"8px 10px",background:C.card,borderRadius:6,border:`1px solid ${C.border}`}}>
+                <div style={{fontSize:11,fontWeight:900,color:C.sub,marginBottom:4}}>料金の内訳・注意点</div>
+                <NoteList note={plan.note}/>
+              </div>
+            )}
+            {[["データ容量",plan.lowSpeed?"使い放題（速度制限あり）":plan.gb>=9999?"無制限":`${plan.gb}GB`],["通話",plan.callType],["回線",plan.network],["サポート",plan.support],["月額(税込)",`${plan.price.toLocaleString()}円`]].map(([k,v])=>(
+              <div key={k} style={{display:"flex",justifyContent:"space-between",fontSize:12,padding:"5px 0",borderBottom:`1px solid ${C.border}`}}>
+                <span style={{color:C.sub}}>{k}</span>
+                <span style={{fontWeight:700}}>{v}</span>
+              </div>
+            ))}
+            {optRecs.map((rec,i)=>(
+              <OptionSection key={i} category={rec.category} items={rec.items} />
+            ))}
+          </div>
+        )}
+        {affUrl&&(
+          <a href={affUrl} target="_blank" rel="noopener noreferrer" style={{
+            display:"block", marginTop:14, padding:"12px",
+            background:`linear-gradient(135deg, ${cs.color}, ${cs.color}bb)`,
+            borderRadius:10, textAlign:"center", textDecoration:"none",
+            color:"#fff", fontSize:13, fontWeight:900, letterSpacing:0.5,
+          }}>
+            {plan.carrier} 公式サイトで申し込む →
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [screen, setScreen] = useState("top");
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [results, setResults] = useState([]);
+  const [aiData, setAiData] = useState(null);
+  const [tab, setTab] = useState("diagnose");
+  const [filterCat, setFilterCat] = useState("all");
+  const [sortKey, setSortKey] = useState("carrier");
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [openId, setOpenId] = useState(null);
+  const [phoneScreen, setPhoneScreen] = useState("top");
+  const [phoneStep, setPhoneStep]     = useState(0);
+  const [phoneAnswers, setPhoneAnswers] = useState({});
+  const [phoneMultiSel, setPhoneMultiSel] = useState([]);
+  const [phoneResults, setPhoneResults]   = useState([]);
+  const [phoneSubTab, setPhoneSubTab] = useState("diagnose");
+
+  function restart() {
+    setStep(0); setAnswers({}); setResults([]); setAiData(null); setScreen("top");
+  }
+
+  function answer(val) {
+    const newAns = {...answers,[QUESTIONS[step].id]:val};
+    setAnswers(newAns);
+    if (step<QUESTIONS.length-1){ setStep(step+1); return; }
+    const scored = PLANS.map(p=>({...p,score:scorePlan(p,newAns)})).sort((a,b)=>(b.score-a.score)||(a.price-b.price));
+    // キャリアごとに1つだけ表示
+    const seen = new Set();
+    const unique = scored.filter(p => {
+      if (seen.has(p.carrier)) return false;
+      seen.add(p.carrier);
+      return true;
+    }).slice(0,5);
+    setResults(unique);
+    setAiData(buildExplain(newAns, unique));
+    setScreen("result");
+    window.scrollTo(0,0);
+  }
+
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const W = {minHeight:"100vh",background:C.bg,color:C.text,fontFamily:"'Hiragino Sans','Noto Sans JP',sans-serif",maxWidth: isMobile ? 480 : "100%",margin:"0 auto",paddingBottom:80};
+
+  const UpdatedBadge = () => (
+    <div style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:10,fontWeight:700,color:C.accent,background:C.accentG,border:`1px solid ${C.accent}44`,padding:"4px 10px",borderRadius:20}}>
+      🕓 最終更新日：{LAST_UPDATED}
+    </div>
+  );
+
+  const TabBar = () => (
+    <div style={{
+      position:"fixed", bottom:0, left:0, right:0,
+      background:C.card2,
+      borderTop:`1px solid ${C.border}`, display:"flex", zIndex:100,
+      justifyContent:"center",
+    }}>
+      <div style={{display:"flex", width:"100%", maxWidth: isMobile ? 480 : 900}}>
+      {[["diagnose","🔍","プラン診断"],["list","📋","プラン一覧"],["data","📡","データSIM"],["guide","📖","Q&A"]].map(([key,icon,label])=>(
+        <button key={key} onClick={()=>{ setTab(key); if(key==="diagnose") setScreen("top"); }} style={{
+          flex:1, padding:"12px 0", border:"none", background:"none",
+          color: tab===key ? C.accent : C.sub,
+          fontSize:11, fontWeight: tab===key ? 900 : 400,
+          fontFamily:"inherit", cursor:"pointer",
+          borderTop: tab===key ? `2px solid ${C.accent}` : "2px solid transparent",
+        }}>
+          <div style={{fontSize:18,marginBottom:2}}>{icon}</div>
+          {label}
+        </button>
+      ))}
+      </div>
+    </div>
+  );
+
+  const ContentW = {maxWidth: isMobile ? 480 : 900, margin:"0 auto", width:"100%"};
+
+  // ===== スマホ診断タブ =====
+  if (tab==="phone") {
+    const pq = PHONE_QUESTIONS[phoneStep];
+
+    function phoneRestart() { setPhoneScreen("top"); setPhoneStep(0); setPhoneAnswers({}); setPhoneMultiSel([]); setPhoneResults([]); setPhoneSubTab("diagnose"); }
+    function phoneAdvance(newAns) {
+      const next = phoneStep + 1;
+      if (next < PHONE_QUESTIONS.length) { setPhoneStep(next); setPhoneMultiSel([]); }
+      else { setPhoneResults(diagnosePhone(newAns)); setPhoneScreen("result"); }
+    }
+    function phoneAnswer(val) { const a={...phoneAnswers,[pq.id]:val}; setPhoneAnswers(a); phoneAdvance(a); }
+    function phoneToggleMulti(val) { setPhoneMultiSel(prev=>prev.includes(val)?prev.filter(v=>v!==val):[...prev,val]); }
+    function phoneMultiNext() { const a={...phoneAnswers,[pq.id]:phoneMultiSel}; setPhoneAnswers(a); phoneAdvance(a); }
+
+    const PhoneTabBar = () => (
+      <div style={{position:"fixed",bottom:0,left:0,right:0,background:C.card2,borderTop:`1px solid ${C.border}`,display:"flex",zIndex:100,justifyContent:"center"}}>
+        <div style={{display:"flex",width:"100%",maxWidth:480}}>
+          {[["diagnose","🔍","スマホ診断"],["list","📱","スマホ一覧"],["category","📂","カテゴリー"]].map(([key,icon,label])=>(
+            <button key={key} onClick={()=>{ setPhoneSubTab(key); if(key==="diagnose") setPhoneScreen("top"); }} style={{
+              flex:1,padding:"12px 0",border:"none",background:"none",
+              color:phoneSubTab===key?C.accent:C.sub,fontSize:11,fontWeight:phoneSubTab===key?900:400,
+              fontFamily:"inherit",cursor:"pointer",borderTop:phoneSubTab===key?`2px solid ${C.accent}`:"2px solid transparent",
+            }}>
+              <div style={{fontSize:18,marginBottom:2}}>{icon}</div>{label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+
+    if (phoneSubTab==="category") return (
+      <div style={W}>
+        <div style={{padding:"20px 16px 12px",borderBottom:`1px solid ${C.border}`}}>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:4}}>CATEGORY</div>
+          <div style={{fontSize:22,fontWeight:900}}>カテゴリーから探す</div>
+          <div style={{fontSize:10,color:C.sub,marginTop:4}}>💰 〜5万円台　💰💰 6〜10万円　💰💰💰 10万円超（参考価格帯）</div>
+        </div>
+        <div style={{padding:"12px"}}>
+          {PHONE_CATEGORIES.map(cat=>(<CategorySection key={cat.id} cat={cat} onGoDiagnose={()=>{ setPhoneSubTab("diagnose"); setPhoneScreen("top"); }}/>))}
+        </div>
+        <div style={{fontSize:10,color:C.sub,textAlign:"center",padding:"8px 16px 80px",lineHeight:1.8}}>
+          ※価格帯は目安です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+        <PhoneTabBar/>
+      </div>
+    );
+
+    if (phoneSubTab==="list") {
+      const allPhones = PHONE_CATEGORIES.flatMap(cat=>cat.phones);
+      const makers=[]; const byMaker={};
+      allPhones.forEach(p=>{ if(!byMaker[p.maker]){byMaker[p.maker]=[];makers.push(p.maker);} if(!byMaker[p.maker].find(x=>x.name===p.name)) byMaker[p.maker].push(p); });
+      return (
+        <div style={W}>
+          <div style={{padding:"20px 16px 12px",borderBottom:`1px solid ${C.border}`}}>
+            <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:4}}>SMARTPHONE</div>
+            <div style={{fontSize:22,fontWeight:900}}>スマホ一覧</div>
+            <div style={{fontSize:10,color:C.sub,marginTop:4}}>💰 〜5万円台　💰💰 6〜10万円　💰💰💰 10万円超（参考価格帯）</div>
+          </div>
+          <div style={{padding:"8px 12px 0"}}>
+            {makers.map(maker=>{
+              const m=MAKER_INFO[maker]||{color:"#888",bg:"rgba(136,136,136,0.08)",icon:"?"};
+              return (
+                <div key={maker} style={{marginBottom:16}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,padding:"8px 4px"}}>
+                    <div style={{width:28,height:28,borderRadius:8,background:m.color,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:900,color:"#fff",flexShrink:0}}>{m.icon}</div>
+                    <div style={{fontSize:15,fontWeight:900,color:C.text}}>{maker}</div>
+                    <div style={{fontSize:11,color:C.sub}}>{byMaker[maker].length}機種</div>
+                    <div style={{flex:1,height:1,background:C.border}}/>
+                  </div>
+                  {byMaker[maker].map(p=>(<CategoryPhoneCard key={p.name} phone={p} onGoDiagnose={()=>{ setPhoneSubTab("diagnose"); setPhoneScreen("top"); }}/>))}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{fontSize:10,color:C.sub,textAlign:"center",padding:"8px 16px 80px",lineHeight:1.7}}>
+            ※価格帯は目安です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+          </div>
+          <PhoneTabBar/>
+        </div>
+      );
+    }
+
+    if (phoneScreen==="top") return (
+      <div style={W}>
+        <div style={{padding:"36px 20px 28px",textAlign:"center"}}>
+          <div style={{marginBottom:14}}><UpdatedBadge/></div>
+          <div style={{display:"inline-block",fontSize:10,fontWeight:700,letterSpacing:3,color:C.accent,background:C.accentG,border:`1px solid ${C.accent}44`,padding:"5px 14px",borderRadius:20,marginBottom:18}}>AIかんたん診断</div>
+          <div style={{fontSize:44,fontWeight:900,lineHeight:1.15,letterSpacing:-1,marginBottom:12,background:`linear-gradient(135deg,${C.text} 0%,${C.accent} 100%)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>おすすめスマホ<br/>かんたん診断</div>
+          <div style={{fontSize:13,color:C.sub,lineHeight:1.8,marginBottom:24}}>AIがあなたにぴったりの1台を提案します</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:24}}>
+            {[["📷","カメラ・性能・バッテリー"],["📊","主要メーカーから選ぶ"],["🔄","最新情報に更新"],["⏱️","所要時間 約1分"]].map(([icon,text])=>(
+              <div key={text} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 8px",textAlign:"center"}}>
+                <div style={{fontSize:22,marginBottom:6}}>{icon}</div>
+                <div style={{fontSize:11,color:C.sub,lineHeight:1.4}}>{text}</div>
+              </div>
+            ))}
+          </div>
+          <button onClick={()=>setPhoneScreen("quiz")} style={{width:"100%",padding:"16px",borderRadius:12,border:"none",background:`linear-gradient(135deg,${C.accent},#2563eb)`,color:"#fff",fontSize:16,fontWeight:900,cursor:"pointer",fontFamily:"inherit"}}>診断スタート →</button>
+          <div style={{fontSize:12,color:C.green,marginTop:10,fontWeight:700,textAlign:"center"}}>✓ 登録不要・完全無料</div>
+          <div style={{marginTop:16}}>
+            <button onClick={()=>{ setTab("diagnose"); setScreen("top"); }} style={{width:"100%",padding:"12px",borderRadius:12,border:`1px solid ${C.accent}`,background:C.accentG,color:C.accent,fontSize:13,fontWeight:900,cursor:"pointer",fontFamily:"inherit"}}>🔍 プランをAI診断する →</button>
+          </div>
+          <div style={{fontSize:10,color:C.sub,marginTop:8,lineHeight:1.6,textAlign:"center"}}>
+            ※価格帯は目安です。キャリアや購入方法によって異なります。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+          </div>
+          <div style={{textAlign:"center",marginTop:12,display:"flex",justifyContent:"center",gap:20}}>
+            <a href="https://docs.google.com/forms/d/e/1FAIpQLSe89nBA8-l6rjiusEgNpRuYgNMLku5Fn_OovoMK4pmJSub6eQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style={{fontSize:11,color:C.sub,textDecoration:"none"}}>📩 お問い合わせ</a>
+            <button onClick={()=>setShowPrivacy(true)} style={{fontSize:11,color:C.sub,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",padding:0}}>🔒 プライバシーポリシー</button>
+          </div>
+        </div>
+        <PhoneTabBar/>
+        {showPrivacy && <PrivacyModal onClose={()=>setShowPrivacy(false)}/>}
+      </div>
+    );
+
+    if (phoneScreen==="quiz") {
+      const prog=(phoneStep/PHONE_QUESTIONS.length)*100;
+      return (
+        <div style={W}>
+          <div style={{height:3,background:C.border}}><div style={{height:"100%",width:`${prog}%`,background:C.accent,transition:"width 0.3s"}}/></div>
+          <div style={{display:"flex",justifyContent:"space-between",padding:"10px 16px 0",fontSize:11,color:C.sub}}>
+            <span>質問 {phoneStep+1} / {PHONE_QUESTIONS.length}</span>
+            <span style={{display:"flex",gap:4}}>{PHONE_QUESTIONS.map((_,i)=>(<span key={i} style={{width:6,height:6,borderRadius:"50%",display:"inline-block",background:i<=phoneStep?C.accent:C.border,opacity:i<phoneStep?0.4:1}}/>))}</span>
+          </div>
+          <div style={{padding:"28px 20px"}}>
+            <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:8}}>{pq.sub}</div>
+            <div style={{fontSize:20,fontWeight:900,lineHeight:1.4,marginBottom:pq.multi?6:24}}>{pq.q}</div>
+            {pq.multi && <div style={{fontSize:11,color:C.accent,fontWeight:700,marginBottom:16}}>複数選択OK</div>}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              {pq.opts.map(opt=>{
+                const sel=pq.multi?phoneMultiSel.includes(opt.val):false;
+                return (
+                  <button key={opt.val} onClick={()=>pq.multi?phoneToggleMulti(opt.val):phoneAnswer(opt.val)} style={{background:sel?C.accentG:C.card,border:sel?`2px solid ${C.accent}`:`1px solid ${C.border}`,borderRadius:12,padding:"18px 10px",cursor:"pointer",color:C.text,fontFamily:"inherit",textAlign:"center"}}>
+                    <div style={{fontSize:28,marginBottom:8}}>{opt.icon}</div>
+                    <div style={{fontSize:12,fontWeight:700,lineHeight:1.4}}>{opt.label}</div>
+                    <div style={{fontSize:10,color:C.sub,marginTop:4,lineHeight:1.4}}>{opt.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+            {pq.multi && (
+              <button onClick={phoneMultiNext} disabled={phoneMultiSel.length===0} style={{marginTop:16,width:"100%",padding:"14px",borderRadius:12,border:"none",background:phoneMultiSel.length>0?`linear-gradient(135deg,${C.accent},#2563eb)`:C.border,color:phoneMultiSel.length>0?"#fff":C.sub,fontSize:14,fontWeight:900,cursor:phoneMultiSel.length>0?"pointer":"default",fontFamily:"inherit"}}>
+                {phoneMultiSel.length>0?`次へ（${phoneMultiSel.length}項目選択中）→`:"項目を選んでください"}
+              </button>
+            )}
+            {phoneStep>0 && (
+              <button onClick={()=>{ setPhoneStep(phoneStep-1); setPhoneMultiSel([]); }} style={{marginTop:12,width:"100%",padding:"14px",borderRadius:12,border:`1px solid ${C.border}`,background:C.card2,color:C.sub,fontSize:14,fontWeight:700,cursor:"pointer",fontFamily:"inherit"}}>← もどる</button>
+            )}
+          </div>
+          <PhoneTabBar/>
+        </div>
+      );
+    }
+
+    return (
+      <div style={W}>
+        <div style={{padding:"20px 16px 16px",background:`linear-gradient(180deg,${C.accentG} 0%,transparent 100%)`,borderBottom:`1px solid ${C.border}`,marginBottom:8}}>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:6}}>診断結果</div>
+          <div style={{fontSize:20,fontWeight:900}}>あなたへのおすすめ Top {phoneResults.length}</div>
+        </div>
+        <div style={{padding:"0 12px"}}>
+          {phoneResults.length===0
+            ? <div style={{padding:32,textAlign:"center",color:C.sub,fontSize:13}}>条件に合うスマホが見つかりませんでした。条件を変えてお試しください。</div>
+            : phoneResults.map((p,i)=><SmartphoneCard key={p.id} phone={p} rank={i} onGoDiagnose={()=>{ setTab("diagnose"); setScreen("top"); }}/>)
+          }
+        </div>
+        <div style={{padding:"0 12px"}}>
+          <button onClick={phoneRestart} style={{width:"100%",padding:"14px",borderRadius:10,border:`1px solid ${C.border}`,background:C.card,color:C.sub,fontSize:13,fontFamily:"inherit",cursor:"pointer",marginBottom:10}}>もう一度診断する</button>
+          <button onClick={()=>{ setTab("diagnose"); setScreen("top"); }} style={{width:"100%",padding:"14px",borderRadius:10,border:`1px solid ${C.accent}`,background:C.accentG,color:C.accent,fontSize:13,fontWeight:900,fontFamily:"inherit",cursor:"pointer",marginBottom:14}}>🔍 プランもAI診断する →</button>
+          <div style={{fontSize:10,color:C.sub,lineHeight:1.8,textAlign:"center",paddingBottom:80}}>
+            ※価格帯は目安です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+          </div>
+        </div>
+        <PhoneTabBar/>
+      </div>
+    );
+  }
+  // ===== スマホ診断タブ ここまで =====
+
+  // Q&A
+  if (tab==="guide") {
+    const articles = [
+      {
+        id:"carrier", icon:"📶", title:"キャリアって何？",
+        qa:[
+          { q:"キャリアとは何ですか？", a:"携帯電話サービスを提供する通信事業者のことです。日本ではdocomo・au・SoftBank・楽天モバイルの4社が大手キャリア（4大キャリア）と呼ばれています。" },
+          { q:"キャリアと格安SIMの違いは？", a:"大手キャリアは自社で通信インフラ（基地局）を持っています。格安SIM（MVNO）はその回線を借りてサービスを提供するため、料金が安い反面、混雑時に速度が遅くなる場合があります。" },
+          { q:"どのキャリアを選べばいい？", a:"家族でまとめたい・最新機種が欲しい・手厚いサポートを受けたい方は大手キャリア、月々の料金を抑えたい方はサブブランドや格安SIMを検討するのがおすすめです。当サイトの診断で自分に合ったプランを探せます。" },
+        ],
+        related:["sub","online","mvno"]
+      },
+      {
+        id:"sub", icon:"📱", title:"サブブランドって何？（Y!mobile・UQ mobile）",
+        qa:[
+          { q:"サブブランドって何ですか？", a:"大手キャリア（docomo・au・SoftBank）が提供する、別ブランド名の廉価プランのことです。同じ回線を使いながら、料金を抑えられるのが特徴です。" },
+          { q:"代表的なサブブランドは？", a:"Y!mobile（SoftBank系）とUQ mobile（au系）の2つが代表的です。大手キャリアと同じ回線を共有しているため、通信品質は大手キャリアの回線設備に準じます。" },
+          { q:"大手キャリアとの違いは？", a:"料金が安い反面、家族割や光セット割などの割引の種類が少ないこと、最新のハイエンド機種の取り扱いが限られることがあります。ただし店舗サポートは受けられるので、初心者でも安心です。" },
+          { q:"どんな人におすすめ？", a:"月々の料金を抑えたいけど、店舗サポートも使いたい方に最適です。格安SIM（MVNO）より安定した通信速度を求める方にも向いています。" },
+          { q:"サブブランドは「格安SIM」なの？", a:"厳密には違います。UQ mobileやY!mobileは大手キャリア（KDDI・SoftBank）が自社で運営する「サブブランド」で、大手から回線を借りて運営するMVNO（IIJmioやmineoなど）とは区別されます。ただし世間一般では料金が安いという意味で、サブブランドも含めてざっくり「格安SIM」と呼ばれることも多いです。" },
+        ],
+        related:["uq","ymobile","mvno","family-hikari"]
+      },
+      {
+        id:"uq", icon:"🟠", title:"UQ mobileのメリットを教えて！",
+        qa:[
+          { q:"UQ mobileってどんなサービス？", a:"KDDIが提供するauのサブブランドです。auと同じ回線を使用しており、料金を安く抑えられるのが特徴です。" },
+          { q:"どんなプランがある？", a:"トクトクプラン2（〜5GB／〜30GBの段階制）、コミコミプランバリュー（35GB・10分かけ放題込み）など、使い方に合わせて選べるプランが揃っています。" },
+          { q:"UQ mobileのメリットは？", a:"①au品質の回線で混雑時間帯も快適②全国のauショップ・UQスポットで店舗サポートが受けられる③自宅セット割や家族セット割でさらに安くなる④auからの乗り換えなら手続きも簡単、といった点が挙げられます。" },
+          { q:"注意点はある？", a:"最新のハイエンド機種の取り扱いは限られています。またau本体と比べると割引の種類が少ないため、家族全員で無制限プランを使いたい場合はauの方が合うこともあります。" },
+        ],
+        related:["sub","ymobile","mnp"]
+      },
+      {
+        id:"ymobile", icon:"🔴", title:"Y!mobileのメリットを教えて！",
+        qa:[
+          { q:"Y!mobileってどんなサービス？", a:"SoftBankが提供するサブブランドです。SoftBankと同じ回線を使用しており、全国のY!mobileショップで店舗サポートも受けられます。" },
+          { q:"どんなプランがある？", a:"シンプル3 S（5GB）・M（30GB）・L（35GB・10分かけ放題込み）の3プラン構成で、データ量に応じて選びやすいのが特徴です。" },
+          { q:"Y!mobileのメリットは？", a:"①SoftBank品質の回線で安定した通信②PayPayポイントが貯まりやすい③おうち割や家族割引で2回線目以降がお得④Yahoo!プレミアム特典が無料で使える、といった点が挙げられます。" },
+          { q:"注意点はある？", a:"割引を適用しない場合の基本料金はやや高めです。おうち割光セットや家族割引を組み合わせることで本領を発揮するので、条件に合うか確認しましょう。" },
+        ],
+        related:["sub","uq","mnp"]
+      },
+      {
+        id:"rakuten", icon:"🟣", title:"楽天モバイルのメリットを教えて！",
+        qa:[
+          { q:"楽天モバイルってどんなサービス？", a:"楽天グループが提供する第4のキャリアです。自社回線を持つMNO（移動体通信事業者）で、データ使用量に応じて料金が変わる段階制プランが特徴です。" },
+          { q:"どんなプランがある？", a:"Rakuten最強プランの1つのみというシンプル構成です。〜3GBなら1,078円、〜20GBなら2,178円、無制限でも3,278円と、使った分だけ支払う仕組みです。" },
+          { q:"楽天モバイルのメリットは？", a:"①データ無制限でも月3,278円②Rakuten Linkアプリで国内通話が無料③楽天ポイントが貯まる・使える④楽天市場での買い物がポイントアップ、といった点が挙げられます。" },
+          { q:"注意点はある？", a:"建物内や地下では電波が弱い場合があります。ただしauローミングにより人口カバー率は99.9%を超えており、以前と比べて大幅に改善されています。" },
+        ],
+        related:["carrier","online","mnp"]
+      },
+      {
+        id:"ahamo", icon:"🔵", title:"ahamoのメリットを教えて！",
+        qa:[
+          { q:"ahamoってどんなサービス？", a:"docomoが提供するオンライン専用プランです。申し込みからサポートまで基本的にオンラインで完結する代わりに、docomo品質の回線を割安で使えます。" },
+          { q:"どんなプランがある？", a:"使ったデータ量で料金が自動的に切り替わる段階制の1プランです。40GBまで3,135円、60GBまで4,125円、120GBまで5,115円で、5分以内の国内通話が料金に含まれます。" },
+          { q:"ahamoのメリットは？", a:"①docomo回線そのままの高品質通信②5分かけ放題が標準で込み③対象の国・地域で海外データ通信が月40GBまで追加料金なし④割引の条件なしでも料金がわかりやすい、といった点が挙げられます。" },
+          { q:"注意点はある？", a:"店舗での無料サポートは受けられません（有償サポートは可能）。オンラインでの手続きに不安がある方は、店舗サポートのあるサブブランドを検討しましょう。" },
+        ],
+        related:["online","povo","mnp"]
+      },
+      {
+        id:"povo", icon:"⚫", title:"povoのメリットを教えて！",
+        qa:[
+          { q:"povoってどんなサービス？", a:"KDDIが提供するオンライン専用プランです。基本料金0円で、必要なデータ容量を「トッピング」として都度購入する独自のスタイルが特徴です。" },
+          { q:"トッピングってどんなものがある？", a:"データ3GB（30日間・990円）、データ20GB（30日間・2,700円）、データ使い放題（24時間・330円）など、期間と容量の組み合わせを自由に選べます。" },
+          { q:"povoのメリットは？", a:"①基本料0円で維持できる②使いたい時だけトッピング購入でムダがない③au回線を使用しており通信インフラが安定している④サブ回線としても優秀、といった点が挙げられます。" },
+          { q:"注意点はある？", a:"180日間トッピング購入がないと利用停止になる場合があります。また店舗サポートはないため、オンライン手続きに慣れている方向けです。" },
+        ],
+        related:["online","ahamo","dualsim"]
+      },
+      {
+        id:"online", icon:"💻", title:"オンライン専用プランって何が違うの？",
+        qa:[
+          { q:"オンライン専用プランとは何ですか？", a:"店舗での契約・サポートを省くことで料金を大幅に下げたプランです。ahamo・povo・LINEMOなどが代表例です。" },
+          { q:"どんなメリットがありますか？", a:"店舗の費用がかからない分、料金が抑えられている点がメリットです。たとえばahamoは40GBまで3,135円（5分かけ放題込み）です。手続きはすべてスマホやPCから完結できます。" },
+          { q:"デメリットはありますか？", a:"困ったときに店舗に行けない点がデメリットです。チャットや電話サポートは用意されていますが、対面でのサポートを求める方には不向きです。" },
+          { q:"どんな人におすすめ？", a:"スマホ操作に慣れていて、自分で設定や手続きができる方向けです。サポートより料金の安さを優先したい方に最適です。" },
+        ],
+        related:["ahamo","povo","mvno"]
+      },
+      {
+        id:"mvno", icon:"💰", title:"格安SIM（MVNO）って何？",
+        qa:[
+          { q:"格安SIMとは何ですか？", a:"大手キャリアの回線を借りて、独自のサービスを提供する事業者のことをMVNO（仮想移動体通信事業者）といいます。IIJmio・mineo・NUROモバイルなどが代表例です。" },
+          { q:"どんなメリットがありますか？", a:"とにかく安い点が最大のメリットです。月額1,000円以下のプランも多く、維持費を最小限に抑えられます。3社の回線から選べるMVNOも多いです。" },
+          { q:"デメリットはありますか？", a:"昼休みや夕方など混雑する時間帯は速度が遅くなることがあります。店舗サポートがないことが多く、基本的にオンラインで手続きが必要です。" },
+          { q:"どんな人におすすめ？", a:"とにかく安さ優先の方、データ通信をあまり使わない方、サブ回線として使いたい方におすすめです。" },
+        ],
+        related:["simfree","esim","carrier"]
+      },
+      {
+        id:"mnp", icon:"🔄", title:"MNPって何？",
+        qa:[
+          { q:"MNPとは何ですか？", a:"MNP（番号ポータビリティ）とは、今使っている電話番号をそのままに、別のキャリアへ乗り換えられる制度のことです。" },
+          { q:"MNPの手順を教えてください", a:"①今のキャリアでMNP予約番号を取得（オンラインや店舗で可能）→②乗り換え先のキャリアで新規契約時にMNP予約番号を提示→③開通手続き完了、という流れです。最近はMNPワンストップ対応事業者間なら予約番号不要で乗り換えできる場合もあります。" },
+          { q:"MNP予約番号の有効期限は？", a:"MNP予約番号の有効期限は15日間です。乗り換え先キャリアへの申し込みは有効期限内に行う必要があります。オンライン申し込みの場合、有効期限が10日以上残っている必要がある場合が多いです。" },
+          { q:"乗り換えで電話番号は変わりますか？", a:"MNPを利用すれば電話番号はそのまま引き継げます。ただしMNPを使わずに新規契約した場合は新しい番号になります。" },
+        ],
+        related:["simfree","carrier","sub","switch-steps","cancel-fee"]
+      },
+      {
+        id:"switch-steps", icon:"🚚", title:"乗り換えの具体的な流れを教えて！",
+        qa:[
+          { q:"乗り換えの基本的な流れは？", a:"①新しいキャリアを決める→②MNP予約番号を取得する→③新キャリアで申し込む→④SIM／eSIMが届いたら開通手続きをする→⑤動作確認をする、という5ステップが基本です。" },
+          { q:"乗り換え作業にかかる時間は？", a:"オンライン契約の場合、申し込みから開通まで即日〜数日程度です。店舗契約ならその場で完了することも多く、急いでいる方は店舗の方が早い場合があります。" },
+          { q:"乗り換え前に準備しておくことは？", a:"本人確認書類、支払い用のクレジットカードまたは口座情報、利用中のキャリアの契約状況（端末代金の残債の有無など）を確認しておくとスムーズです。" },
+          { q:"乗り換え時に電話番号は引き継げますか？", a:"MNP予約番号を利用すれば、今使っている電話番号をそのまま新しいキャリアで使えます。番号を変えたくない方は必ずMNPの手続きを行いましょう。" },
+        ],
+        related:["mnp","simfree","esim"]
+      },
+      {
+        id:"cancel-fee", icon:"💸", title:"契約解除料・違約金について教えて！",
+        qa:[
+          { q:"今も契約解除料はかかりますか？", a:"2019年の法改正以降、多くのプランで契約解除料は撤廃されましたが、一部のキャリアや新規契約から一定期間内の解約には解除料が発生する場合があります。" },
+          { q:"どんな時に解除料がかかりますか？", a:"例えば新規契約から一定期間（1年など）以内に解約すると、プランに応じて数百円〜1,000円程度の解除料が発生するケースがあります。契約時に条件を確認しておきましょう。" },
+          { q:"端末の分割払いが残っている場合は？", a:"通信契約とは別に、端末代金の分割払い残債はキャリアを乗り換えても支払い義務が残ります。完済してから乗り換えるか、残債を一括精算する必要があります。" },
+          { q:"解除料を避ける方法はありますか？", a:"各社が定める最低利用期間を超えてから解約する、またはキャンペーンで解除料無料の乗り換え先を選ぶといった方法があります。契約前に解除料の条件を確認しておくと安心です。" },
+        ],
+        related:["mnp","carrier","sub"]
+      },
+      {
+        id:"family-hikari", icon:"🏠", title:"家族割・光回線セット割の選び方",
+        qa:[
+          { q:"家族割と光セット割、どっちがお得？", a:"家族で複数回線を同じキャリアにまとめるなら家族割、自宅の固定回線（光回線・ホームルーター）と同じキャリアで契約するなら光セット割が有利です。多くの場合どちらか一方しか併用できません。" },
+          { q:"一人暮らしでも割引は使えますか？", a:"家族割は同一名義・家族間契約が条件のため一人暮らしでは使いにくいですが、光セット割は自分名義の光回線があれば単身でも適用可能です。" },
+          { q:"割引額はどのくらい違いますか？", a:"キャリアやプランによりますが、月額500円〜1,650円程度の幅があります。契約前に各社の公式サイトで最新の割引額を確認するのがおすすめです。" },
+          { q:"光回線を持っていない場合はどうすれば？", a:"家族割を優先するか、ホームルーター（例：SoftBank Airなど）とのセットでも光セット割と同等の割引が受けられる場合があります。" },
+        ],
+        related:["carrier","sub","support"]
+      },
+      {
+        id:"simfree", icon:"📵", title:"SIMフリーって何？",
+        qa:[
+          { q:"SIMフリーとは何ですか？", a:"特定のキャリアに縛られず、どのSIMカードでも使えるスマートフォンのことです。キャリアのSIMロックがかかっていない状態を指します。" },
+          { q:"SIMロックとの違いは？", a:"SIMロックとは、特定のキャリアのSIMカードしか使えないように制限がかかった状態のことです。2021年10月以降に販売されたスマートフォンはSIMロックなしが原則義務化されています。" },
+          { q:"SIMフリースマホのメリットは？", a:"どのキャリアのSIMカードでも使えるため、乗り換えが自由にできます。格安SIMと組み合わせることで維持費を大幅に抑えられます。" },
+          { q:"購入時の注意点はありますか？", a:"キャリアで購入した端末は対応バンド（周波数帯）が限られている場合があります。格安SIMで使う場合は、対応バンドの確認が必要です。" },
+        ],
+        related:["esim","dualsim","mnp","tradein"]
+      },
+      {
+        id:"esim", icon:"💳", title:"eSIMって何？",
+        qa:[
+          { q:"eSIMとは何ですか？", a:"スマートフォンに内蔵された電子SIMのことです。物理的なSIMカードを差し込まなくても、オンラインで通信サービスを開通できます。" },
+          { q:"物理SIMとの違いは？", a:"物理SIMはカードを端末に挿入する従来の方式です。eSIMはカード不要でオンラインだけで開通できるため、最短即日で利用開始できます。" },
+          { q:"eSIMのメリットは？", a:"契約してすぐ使えること、カードの紛失や破損がないこと、デュアルSIM（2つの番号を1台で使う）が簡単にできることが主なメリットです。" },
+          { q:"対応していない機種はありますか？", a:"古い機種はeSIM非対応のものもあります。最新のiPhoneやAndroid上位機種はほぼ対応していますが、購入前に確認することをおすすめします。" },
+        ],
+        related:["dualsim","simfree","mvno"]
+      },
+      {
+        id:"dualsim", icon:"📲", title:"デュアルSIMって何？",
+        qa:[
+          { q:"デュアルSIMとは何ですか？", a:"1台のスマートフォンで2つのSIMカード（または1枚の物理SIM＋eSIM）を使える機能のことです。2つの電話番号を使い分けられます。" },
+          { q:"どんな使い方ができますか？", a:"仕事用と個人用で番号を分ける、メインのキャリアとデータ通信専用の格安SIMを組み合わせる、povoをサブ回線として持っておく、海外旅行時に現地SIMを入れるなど、さまざまな使い方ができます。" },
+          { q:"対応機種は？", a:"最新のiPhone・Androidの多くが対応しています。ただし物理SIM2枚が使えるかeSIM対応かは機種によって異なります。" },
+        ],
+        related:["esim","simfree","povo"]
+      },
+      {
+        id:"5g", icon:"🚀", title:"5Gって何？",
+        qa:[
+          { q:"5Gとは何ですか？", a:"第5世代移動通信システムのことです。4Gと比べて高速・大容量、低遅延、多数同時接続が特徴です。" },
+          { q:"4Gとどう違うの？", a:"5Gは通信速度が大幅に速く、動画のストリーミングやオンラインゲームがより快適になります。対応エリアは年々拡大しています。" },
+          { q:"5Gを使うには何が必要？", a:"5G対応のスマートフォンと、5Gに対応したプランへの加入が必要です。また対応エリア内にいる必要があります。現在は主要プランのほとんどが5G対応です。" },
+          { q:"今すぐ5Gにする必要はありますか？", a:"エリアが広がってきているため、5G対応機種を選んでおくと長く使えます。ただし4Gでも日常使用では十分快適です。" },
+        ],
+        related:["carrier","sub","esim"]
+      },
+      {
+        id:"tradein", icon:"♻️", title:"スマホの下取り・買取について教えて！",
+        qa:[
+          { q:"使わなくなったスマホはどうすればいい？", a:"各キャリアの下取りプログラムに出す、買取専門店に売る、フリマアプリで売るなどの方法があります。それぞれメリット・デメリットがあるので比較して選びましょう。" },
+          { q:"キャリア下取りのメリットは？", a:"新機種購入時にその場で割引やポイント還元が受けられる手軽さが魅力です。ただし買取専門店より査定額が低めになる場合があります。" },
+          { q:"下取りに出す前にやることは？", a:"データのバックアップ、初期化（工場出荷状態に戻す）、SIMカードの取り外し、各種アカウントからのログアウトが必須です。忘れると個人情報漏洩のリスクがあります。" },
+          { q:"画面割れなど故障している端末でも売れますか？", a:"状態によりますが、多くの買取店・下取りプログラムでは故障品でも査定対象になります。査定額は下がりますが、処分するよりは価値があります。" },
+        ],
+        related:["simfree","carrier"]
+      },
+      {
+        id:"support", icon:"📞", title:"各キャリアのカスタマーセンター",
+        qa:[
+          { q:"docomoのカスタマーセンターは？", a:"携帯から：151（無料）\n一般電話から：0120-800-000（無料）\n受付時間：9:00〜20:00（年中無休）" },
+          { q:"auのカスタマーセンターは？", a:"携帯から：157（無料）\n一般電話から：0077-7-111（無料）\n受付時間：9:00〜20:00（年中無休）" },
+          { q:"SoftBankのカスタマーセンターは？", a:"携帯から：157（無料）\n一般電話から：0800-919-0157（無料）\n受付時間：9:00〜20:00（年中無休）" },
+          { q:"UQ mobileのカスタマーセンターは？", a:"携帯・一般電話から：0120-929-818（無料）\n受付時間：9:00〜20:00（年中無休）" },
+          { q:"Y!mobileのカスタマーセンターは？", a:"携帯から：151（無料）\n一般電話から：0120-921-156（無料）\n受付時間：9:00〜20:00（年中無休）" },
+          { q:"楽天モバイルのカスタマーセンターは？", a:"Rakuten Linkアプリから：無料通話で問い合わせ可能\nチャットサポート：my楽天モバイルアプリから24時間対応" },
+        ],
+        related:["carrier","mnp","sub"]
+      },
+      {
+        id:"docomo-u15", icon:"👦", title:"ドコモの新プラン「スマホデビューU15」について教えて！",
+        qa:[
+          { q:"「スマホデビューU15」ってどんなプラン？", a:"2026年8月7日から始まった、5〜15歳向けの新料金プランです。月間データ利用量が5GB以下なら月額2,508円、5GB超〜20GBなら月額3,278円の2段階制です。" },
+          { q:"どのくらい安くなるの？", a:"「ドコモ親子割」とdカードお支払割（GOLD会員）を併用すると、5GB以下の場合は最大1年間月額858円まで下がります。ただし割引は最大12ヶ月間で、2年目以降は1,958円〜に戻ります。" },
+          { q:"誰でも申し込めるの？", a:"新規契約・機種変更が対象で、他社からのMNP（乗り換え）は対象外という条件があります。契約前に対象条件を確認しておきましょう。" },
+          { q:"注意点はある？", a:"2025年7月1日以降に新規契約した場合、1年以内に解約すると契約解除料1,100円がかかります。また「ドコモ親子割」は本人分だけでなく、同じファミリー割引グループの家族（ドコモMAX・ahamoなど契約中）の料金も最大12ヶ月間550円割引になります。" },
+        ],
+        related:["carrier","sub"]
+      },
+      {
+        id:"tethering", icon:"🔗", title:"テザリングって何？",
+        qa:[
+          { q:"テザリングとは何ですか？", a:"スマートフォンのデータ通信を経由して、パソコンやタブレットなど他の機器をインターネットに接続する機能です。Wi-Fiルーターの代わりとして使えます。" },
+          { q:"追加料金はかかりますか？", a:"多くのプランでは標準搭載されており追加料金は不要ですが、一部の格安SIMやキャンペーン中のプランでは月額料金がかかったりデータ容量が制限される場合があります。契約前に確認しておくと安心です。" },
+          { q:"テザリングを使うとデータ消費は早い？", a:"テザリングで接続した機器の通信量も、契約しているプランのデータ容量から消費されます。パソコンでの作業や動画視聴はデータ消費が大きいため、容量に余裕のあるプランがおすすめです。" },
+          { q:"設定方法は難しい？", a:"多くのスマートフォンは設定アプリの「テザリング」または「インターネット共有」からワンタップで有効にできます。機種によって呼び方は異なりますが、操作は簡単です。" },
+        ],
+        related:["esim","dualsim"]
+      },
+      {
+        id:"carrier-mail", icon:"📧", title:"キャリアメールって今も使える？",
+        qa:[
+          { q:"キャリアメールとは何ですか？", a:"docomo.ne.jpやau.comなど、契約している携帯電話会社が提供するメールアドレスのことです。" },
+          { q:"格安SIMやオンライン専用プランでも使えますか？", a:"ahamo・povo・LINEMOなどのオンライン専用プランや、多くの格安SIMではキャリアメールが提供されていません。GmailなどのフリーメールやSMSでの代替が一般的です。" },
+          { q:"乗り換えるとキャリアメールはどうなりますか？", a:"契約解除と同時にキャリアメールも使えなくなるのが基本です。一部キャリアには有料で継続利用できる「メール持ち運びサービス」があります。" },
+          { q:"乗り換え前に準備しておくことは？", a:"キャリアメールで登録しているサービス（銀行・SNSなど）がある場合は、乗り換え前にフリーメールアドレスへの変更を済ませておくとスムーズです。" },
+        ],
+        related:["mnp","switch-steps","online"]
+      },
+      {
+        id:"roaming", icon:"✈️", title:"海外でスマホを使うには？",
+        qa:[
+          { q:"海外旅行中もそのままスマホを使えますか？", a:"多くのキャリアでは国際ローミングサービスに対応しており、追加の手続きなしで海外でも通話・データ通信が利用できます（対応エリア・プランは要確認）。" },
+          { q:"料金はどうなりますか？", a:"定額で使えるプランを用意しているキャリアも多く、例えば楽天モバイルは対象国で毎月2GBまで海外データ無料、ahamoは対象国・地域で月40GBまで海外データ通信が追加料金なしなど、キャリアによって条件が異なります。" },
+          { q:"海外用のSIMを別に用意した方がいい？", a:"長期滞在や大容量通信が必要な場合は、現地SIMや海外用eSIMを別途用意した方が割安になることがあります。短期旅行なら手持ちのキャリアのローミングサービスで十分な場合が多いです。" },
+          { q:"出発前に確認しておくことは？", a:"契約中のプランが国際ローミングに対応しているか、対応エリアや無料になるデータ量の上限を事前に確認しておきましょう。海外での高額請求トラブルを防げます。" },
+        ],
+        related:["ahamo","esim"]
+      },
+      {
+        id:"data-carryover", icon:"📦", title:"データ繰り越し・増量オプションって何？",
+        qa:[
+          { q:"データ繰り越しとは何ですか？", a:"その月に使い切らなかったデータ容量を、翌月に持ち越せる仕組みです。対応しているプランとしていないプランがあります。" },
+          { q:"増量オプションとは？", a:"契約中のプランのデータ容量を、追加料金を払って一時的または恒久的に増やせるオプションです。データ不足が続く場合の対策になります。" },
+          { q:"データを使い切るとどうなりますか？", a:"多くのプランは低速通信（128kbpsや300kbpsなど）に切り替わりますが、そのまま通信は継続できます。追加でデータチャージを購入して通常速度に戻すことも可能です。" },
+          { q:"プラン変更とどちらがお得ですか？", a:"毎月データが足りない状態が続くなら、上位プランへの変更や増量オプションの恒久利用の方が割安になることが多いです。一時的な不足ならデータチャージで様子を見るのもひとつの手です。" },
+        ],
+        related:["carrier","mvno"]
+      },
+    ];
+
+    const scrollTo = (id) => {
+      setOpenId(id);
+      setTimeout(()=>{
+        const el = document.getElementById("qa-"+id);
+        if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+      }, 50);
+    };
+
+    return (
+      <div style={W}>
+        <div style={{padding:"20px 16px 12px",borderBottom:`1px solid ${C.border}`}}>
+          <div style={{marginBottom:10}}><UpdatedBadge/></div>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:4}}>Q&A</div>
+          <div style={{fontSize:22,fontWeight:900}}>よくある質問・Q&A</div>
+          <div style={{fontSize:11,color:C.sub,marginTop:4,lineHeight:1.7}}>スマホ・キャリア選びでよくいただく質問をまとめました。</div>
+        </div>
+        <div style={{padding:"12px"}}>
+          {articles.map(a=>(
+            <div id={"qa-"+a.id} key={a.id} style={{marginBottom:10,borderRadius:12,overflow:"hidden",border:`1px solid ${C.border}`,background:C.card}}>
+              <button onClick={()=>setOpenId(openId===a.id?null:a.id)} style={{
+                width:"100%",padding:"16px",background:"none",border:"none",
+                cursor:"pointer",fontFamily:"inherit",textAlign:"left",
+                display:"flex",alignItems:"center",gap:12,
+              }}>
+                <span style={{fontSize:24}}>{a.icon}</span>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:14,fontWeight:900,color:C.text,lineHeight:1.4}}>{a.title}</div>
+                </div>
+                <span style={{fontSize:12,color:C.sub,fontWeight:700}}>{openId===a.id?"▲":"▼"}</span>
+              </button>
+              {openId===a.id && (
+                <div style={{padding:"0 16px 16px"}}>
+                  <div style={{height:1,background:C.border,marginBottom:16}}/>
+                  {a.qa.map((item,i)=>(
+                    <div key={i} style={{marginBottom:14}}>
+                      <div style={{fontSize:12,fontWeight:900,color:C.accent,marginBottom:4}}>Q. {item.q}</div>
+                      <div style={{fontSize:12,color:C.sub,lineHeight:1.8,paddingLeft:12,borderLeft:`2px solid ${C.border}`,whiteSpace:"pre-line"}}>{item.a}</div>
+                    </div>
+                  ))}
+                  {a.related && (
+                    <div style={{marginTop:16,paddingTop:12,borderTop:`1px solid ${C.border}`}}>
+                      <div style={{fontSize:11,color:C.sub,fontWeight:700,marginBottom:8}}>関連記事</div>
+                      <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                        {a.related.map(rid=>{
+                          const rel = articles.find(x=>x.id===rid);
+                          if(!rel) return null;
+                          return (
+                            <button key={rid} onClick={()=>scrollTo(rid)} style={{
+                              fontSize:11,padding:"5px 12px",borderRadius:20,
+                              border:`1px solid ${C.accent}`,background:C.accentG,
+                              color:C.accent,fontWeight:700,cursor:"pointer",fontFamily:"inherit",
+                            }}>{rel.icon} {rel.title}</button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div style={{fontSize:10,color:C.sub,textAlign:"center",padding:"8px 16px 32px",lineHeight:1.8}}>
+          ※この情報は{LAST_UPDATED}時点のものです。最新情報は各社公式サイトでご確認ください。<br/>
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+        <TabBar/>
+      </div>
+    );
+  }
+
+  // データSIM一覧
+  if (tab==="data") {
+    const carriers = [...new Set(DATA_PLANS.map(p=>p.carrier))];
+    return (
+      <div style={W}>
+        <div style={{padding:"20px 16px 12px", borderBottom:`1px solid ${C.border}`}}>
+          <div style={{marginBottom:10}}><UpdatedBadge/></div>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:4}}>DATA SIM</div>
+          <div style={{fontSize:22,fontWeight:900}}>データ専用SIM一覧</div>
+          <div style={{fontSize:11,color:C.sub,marginTop:4,lineHeight:1.7}}>「通話は不要、データだけ使えればOK」という方向け。タブレットやサブ端末にもおすすめです。</div>
+        </div>
+        <AdBanner slotKey="top"/>
+        <div style={{padding:"0 12px"}}>
+          {carriers.map(carrier=>(
+            <CarrierGroup key={carrier} carrier={carrier} plans={DATA_PLANS.filter(p=>p.carrier===carrier)} showCallType={false} />
+          ))}
+        </div>
+        <div style={{fontSize:10,color:C.sub,textAlign:"center",padding:"8px 16px 32px",lineHeight:1.7}}>
+          ※料金は税込・参考価格です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+        <TabBar/>
+      </div>
+    );
+  }
+
+  // プラン一覧
+  if (tab==="list") {
+    const filtered = filterCat==="all" ? PLANS : PLANS.filter(p=>p.cat===filterCat);
+    const grouped = {};
+    filtered.forEach(p=>{ if(!grouped[p.carrier]) grouped[p.carrier]=[]; grouped[p.carrier].push(p); });
+    const carrierOrder = [...new Set(PLANS.map(p=>p.carrier))];
+    const sortedGrouped = Object.fromEntries(carrierOrder.filter(c=>grouped[c]).map(c=>[c,grouped[c]]));
+    const effGb = p => p.lowSpeed ? 0 : p.gb;
+    const flat = sortKey==="price" ? [...filtered].sort((a,b)=>a.price-b.price)
+               : sortKey==="gb" ? [...filtered].sort((a,b)=>(effGb(b)-effGb(a))||(a.price-b.price))
+               : null;
+    const chip = (active) => ({
+      padding:"6px 14px", borderRadius:20, border:"none", whiteSpace:"nowrap",
+      background: active ? C.accent : C.card2, color: active ? "#fff" : C.sub,
+      fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"inherit",
+    });
+
+    return (
+      <div style={W}>
+        <div style={{padding:"20px 16px 12px", borderBottom:`1px solid ${C.border}`}}>
+          <div style={{marginBottom:10}}><UpdatedBadge/></div>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:4}}>PLAN LIST</div>
+          <div style={{fontSize:22,fontWeight:900}}>おすすめプラン一覧</div>
+          <div style={{fontSize:11,color:C.sub,marginTop:4}}>最新プラン情報をまとめて比較</div>
+        </div>
+        <div style={{display:"flex",gap:8,padding:"12px 16px",overflowX:"auto"}}>
+          {[["all","すべて"],["mno","大手"],["sub","サブブランド"],["mvno","格安SIM"]].map(([key,label])=>(
+            <button key={key} onClick={()=>setFilterCat(key)} style={chip(filterCat===key)}>{label}</button>
+          ))}
+        </div>
+        <div style={{display:"flex",gap:8,padding:"0 16px 12px",overflowX:"auto",alignItems:"center"}}>
+          <span style={{fontSize:11,color:C.sub,whiteSpace:"nowrap"}}>並び順</span>
+          {[["carrier","会社ごと"],["price","安い順"],["gb","データ量が多い順"]].map(([key,label])=>(
+            <button key={key} onClick={()=>setSortKey(key)} style={{...chip(sortKey===key),padding:"5px 12px",fontSize:11}}>{label}</button>
+          ))}
+        </div>
+        <AdBanner slotKey="top"/>
+        <div style={{padding:"0 12px"}}>
+          {flat ? (
+            <div style={{border:`1px solid ${C.border}`,borderRadius:10,overflow:"hidden"}}>
+              <div style={{background:C.card2,padding:"8px 14px",fontSize:11,color:C.sub}}>{flat.length}プラン・{sortKey==="price"?"月額が安い順":"データ量が多い順"}（料金は各プランの条件での金額です）</div>
+              {flat.map(plan=>(<PlanRow key={plan.id} plan={plan} showCallType={true} showCarrier={true}/>))}
+            </div>
+          ) : Object.entries(sortedGrouped).map(([carrier, plans])=>(
+            <CarrierGroup key={carrier} carrier={carrier} plans={plans} showCallType={true} />
+          ))}
+        </div>
+        <div style={{fontSize:10,color:C.sub,textAlign:"center",padding:"8px 16px 32px",lineHeight:1.7}}>
+          ※料金は税込・参考価格です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+        <TabBar/>
+      </div>
+    );
+  }
+
+  // TOP
+  if (screen==="top") return (
+    <div style={W}>
+      <AdBanner slotKey="top"/>
+      <div style={{padding:"36px 20px 28px",textAlign:"center"}}>
+        <div style={{marginBottom:14}}><UpdatedBadge/></div>
+        <div style={{
+          display:"inline-block",fontSize:10,fontWeight:700,letterSpacing:3,
+          color:C.accent,background:C.accentG,border:`1px solid ${C.accent}44`,
+          padding:"5px 14px",borderRadius:20,marginBottom:18,
+        }}>無料・登録不要</div>
+        <div style={{
+          fontSize:44,fontWeight:900,lineHeight:1.15,letterSpacing:-1,marginBottom:12,
+          background:`linear-gradient(135deg,${C.text} 0%,${C.accent} 100%)`,
+          WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",
+        }}>スマホプラン<br/>かんたん診断</div>
+        <div style={{fontSize:13,color:C.sub,lineHeight:1.8,marginBottom:24}}>
+          6つの質問に答えるだけで、あなたの使い方に合うプランを提案します
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:24}}>
+          {[["✅","6つの質問に答えるだけ"],["📊",`${new Set(PLANS.map(p=>p.carrier)).size}社・${PLANS.length}プランを比較`],["🔄","公式情報をもとに更新"],["⏱️","所要時間 1分以内"]].map(([icon,text])=>(
+            <div key={text} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 8px",textAlign:"center"}}>
+              <div style={{fontSize:22,marginBottom:6}}>{icon}</div>
+              <div style={{fontSize:11,color:C.sub,lineHeight:1.4}}>{text}</div>
+            </div>
+          ))}
+        </div>
+        <button onClick={()=>setScreen("quiz")} style={{
+          width:"100%",padding:"16px",borderRadius:12,border:"none",
+          background:`linear-gradient(135deg,${C.accent},#2563eb)`,
+          color:"#fff",fontSize:16,fontWeight:900,cursor:"pointer",fontFamily:"inherit",
+        }}>診断スタート →</button>
+        <div style={{fontSize:12,color:C.green,marginTop:10,fontWeight:700,textAlign:"center"}}>
+          ✓ 登録不要・完全無料
+        </div>
+        <div style={{fontSize:10,color:C.sub,marginTop:8,lineHeight:1.6,textAlign:"center"}}>
+          ※料金は税込・割引適用後の参考価格です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+        <div style={{textAlign:"center",marginTop:12,display:"flex",justifyContent:"center",gap:20}}>
+          <a href="https://docs.google.com/forms/d/e/1FAIpQLSe89nBA8-l6rjiusEgNpRuYgNMLku5Fn_OovoMK4pmJSub6eQ/viewform?usp=publish-editor" target="_blank" rel="noopener noreferrer" style={{fontSize:11,color:C.sub,textDecoration:"none"}}>
+            📩 お問い合わせ
+          </a>
+          <button onClick={()=>setShowPrivacy(true)} style={{fontSize:11,color:C.sub,background:"none",border:"none",cursor:"pointer",fontFamily:"inherit",padding:0}}>
+            🔒 プライバシーポリシー
+          </button>
+        </div>
+      </div>
+      <TabBar/>
+      {showPrivacy && <PrivacyModal onClose={()=>setShowPrivacy(false)}/>}
+    </div>
+  );
+
+  // QUIZ
+  if (screen==="quiz") {
+    const q = QUESTIONS[step];
+    const prog = (step/QUESTIONS.length)*100;
+    return (
+      <div style={W}>
+        <div style={{height:3,background:C.border}}>
+          <div style={{height:"100%",width:`${prog}%`,background:C.accent,transition:"width 0.3s"}}/>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",padding:"10px 16px 0",fontSize:11,color:C.sub}}>
+          <span>質問 {step+1} / {QUESTIONS.length}</span>
+          <span style={{display:"flex",gap:4}}>
+            {QUESTIONS.map((_,i)=>(
+              <span key={i} style={{width:6,height:6,borderRadius:"50%",background:i<=step?C.accent:C.border,opacity:i<step?0.4:1,display:"inline-block"}}/>
+            ))}
+          </span>
+        </div>
+        <div style={{padding:"28px 20px"}}>
+          <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:8}}>{q.sub}</div>
+          <div style={{fontSize:20,fontWeight:900,lineHeight:1.4,marginBottom:24}}>{q.q}</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+            {q.opts.map(opt=>(
+              <button key={opt.val} onClick={()=>answer(opt.val)} style={{
+                background:C.card,border:`1px solid ${C.border}`,borderRadius:12,
+                padding:"18px 10px",cursor:"pointer",color:C.text,
+                fontFamily:"inherit",textAlign:"center",
+              }}>
+                <div style={{fontSize:28,marginBottom:8}}>{opt.icon}</div>
+                <div style={{fontSize:12,fontWeight:700,lineHeight:1.4}}>{opt.label}</div>
+              </button>
+            ))}
+          </div>
+          {step>0&&(
+            <button onClick={()=>setStep(step-1)} style={{
+              marginTop:16, width:"100%", padding:"14px",
+              borderRadius:12, border:`1px solid ${C.border}`,
+              background:C.card2, color:C.sub,
+              fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"inherit",
+            }}>← もどる</button>
+          )}
+        </div>
+        {step===3&&<AdBanner slotKey="mid"/>}
+        <TabBar/>
+      </div>
+    );
+  }
+
+  // LOADING
+  if (screen==="loading") return (
+    <div style={{...W,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:16,minHeight:"100vh"}}>
+      <div style={{fontSize:44}}>🔍</div>
+      <div style={{fontSize:16,fontWeight:700}}>診断中…</div>
+      <div style={{fontSize:12,color:C.sub}}>最適なプランを計算しています</div>
+    </div>
+  );
+
+  // RESULT
+  return (
+    <div style={W}>
+      <div style={{
+        padding:"20px 16px 16px",
+        background:`linear-gradient(180deg,${C.accentG} 0%,transparent 100%)`,
+        borderBottom:`1px solid ${C.border}`,marginBottom:8,
+      }}>
+        <div style={{fontSize:10,color:C.accent,fontWeight:700,letterSpacing:2,marginBottom:6}}>診断結果</div>
+        {aiData?(
+          <>
+            <div style={{fontSize:22,fontWeight:900,marginBottom:6}}>{aiData.headline}</div>
+            <div style={{fontSize:12,color:C.sub,lineHeight:1.7}}>{aiData.summary}</div>
+          </>
+        ):(
+          <div style={{fontSize:20,fontWeight:900}}>あなたへのおすすめ Top {results.length}</div>
+        )}
+      </div>
+      <AdBanner slotKey="result"/>
+      <div style={{padding:"0 12px"}}>
+        {results.map((plan,i)=>(
+          <PlanCard key={plan.id} plan={plan} rank={i+1} comment={aiData?.comments?.[i]||""} answers={answers}/>
+        ))}
+      </div>
+      <div style={{padding:"0 12px"}}>
+        <button onClick={restart} style={{
+          width:"100%",padding:"14px",borderRadius:10,
+          border:`1px solid ${C.border}`,background:C.card,
+          color:C.sub,fontSize:13,fontFamily:"inherit",cursor:"pointer",marginBottom:10,
+        }}>もう一度診断する</button>
+        <div style={{fontSize:10,color:C.sub,lineHeight:1.8,textAlign:"center",paddingBottom:20}}>
+          ※料金は税込・割引適用後の参考価格です。<br/>
+          ※最新・正確な情報は各社公式サイトでご確認ください。<br/>
+          ※本サイトは事業者からのアフィリエイト成果報酬によって運営しております。
+        </div>
+      </div>
+      <TabBar/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+  </script>
+</body>
+</html>
