@@ -3,7 +3,18 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>スマホプランかんたん診断</title>
+  <title>スマホプランかんたん診断｜6つの質問で料金プランを比較</title>
+  <meta name="description" content="docomo・au・SoftBank・楽天モバイル・UQ mobile・Y!mobile・格安SIMの料金プランを、6つの質問に答えるだけで比較できる無料の診断サイトです。料金は各社公式情報をもとに更新しています。"/>
+  <link rel="canonical" href="https://suima-studio.github.io/carrier-advisor/"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="スマホプランかんたん診断"/>
+  <meta property="og:title" content="スマホプランかんたん診断｜6つの質問で料金プランを比較"/>
+  <meta property="og:description" content="大手・サブブランド・格安SIMの料金プランを、6つの質問で比較できる無料の診断サイト。"/>
+  <meta property="og:url" content="https://suima-studio.github.io/carrier-advisor/"/>
+  <meta property="og:locale" content="ja_JP"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta name="theme-color" content="#1565c0"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%B1%3C/text%3E%3C/svg%3E"/>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
@@ -14,7 +25,7 @@
   <script type="text/babel">
 const { useState } = React;
 
-const LAST_UPDATED = "2026年8月15日";
+const LAST_UPDATED = "2026年12月1日";
 
 const AD_CLIENT = "ca-pub-XXXXXXXXXXXXXXXXX";
 const AD_SLOTS = { top: "1111111111", mid: "2222222222", result: "3333333333" };
@@ -37,62 +48,61 @@ const PLANS = [
   { id:"dcm_max_s", carrier:"docomo", name:"ドコモMAX 〜1GB", cat:"mno", gb:1, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本5,698円）。みんなドコモ割・長期利用割・dカード割・ドコモ光セット割等の組み合わせ。1GB超えると次の段階へ" },
   { id:"dcm_max_m", carrier:"docomo", name:"ドコモMAX 1〜3GB", cat:"mno", gb:3, price:3498, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本6,798円）。3GB超えると無制限プランの料金に変更" },
   { id:"dcm_max_l", carrier:"docomo", name:"ドコモMAX 3GB〜無制限", cat:"mno", gb:9999, price:5148, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5G対応","dポイント","家族割対象"], note:"割引適用後の価格（基本8,448円）。みんなドコモ割・長期利用割・dカード割・ドコモ光セット割等の組み合わせ" },
-  { id:"ahamo", carrier:"ahamo", name:"ahamo 30GB", cat:"mno", gb:30, price:2970, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["5分かけ放題込","5G対応"], note:"オンライン専用・店舗サポートなし" },
-  { id:"ahamoL", carrier:"ahamo", name:"ahamo大盛り 110GB", cat:"mno", gb:110, price:4950, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["大容量110GB","5分かけ放題込","5G対応"], note:"オンライン専用" },
-  { id:"dcm_mini_4", carrier:"docomo", name:"ドコモmini 4GB", cat:"mno", gb:4, price:880, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["低価格","5G対応","dポイント"], note:"割引適用後の価格（基本2,750円）。dカードお支払割220円＋ドコモ光セット割1,100円＋ドコモでんきセット割110円＋その他550円適用" },
-  { id:"dcm_mini_10", carrier:"docomo", name:"ドコモmini 10GB", cat:"mno", gb:10, price:1980, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5G対応","dポイント"], note:"割引適用後の価格（基本3,850円）。dカードお支払割220円＋ドコモ光セット割1,100円＋ドコモでんきセット割110円＋その他550円適用" },
+  { id:"ahamo", carrier:"ahamo", name:"ahamo 〜40GB", cat:"mno", gb:40, price:3135, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["5分かけ放題込","段階式料金","5G対応"], note:"オンライン専用。40GB→60GB（4,125円）→120GB（5,115円）と使った量で自動的に切り替わる段階制。dカード支払いでボーナスパケットあり。2026年11月1日時点の契約者は12月1日から上限40GBに設定" },
+  { id:"ahamo_60", carrier:"ahamo", name:"ahamo 〜60GB", cat:"mno", gb:60, price:4125, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["5分かけ放題込","段階式料金","5G対応"], note:"オンライン専用。40GBを超えた月は自動的にこの料金（60GBまで）" },
+  { id:"ahamo_120", carrier:"ahamo", name:"ahamo 〜120GB", cat:"mno", gb:120, price:5115, callType:"5分かけ放題込", support:"オンライン", network:"docomo", features:["大容量120GB","5分かけ放題込","段階式料金"], note:"オンライン専用。60GBを超えた月は自動的にこの料金（120GBまで、超過後は速度制限）" },
+  { id:"dcm_mini2_6", carrier:"docomo", name:"ドコモmini2 〜6GB", cat:"mno", gb:6, price:858, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["低価格","段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本3,278円）。みんなドコモ割550円（2回線以上）＋dカードお支払割550円（GOLD等）＋ドコモ光セット割1,210円＋ドコモでんきセット割110円適用。家族間の国内通話は無料。2026年12月1日受付開始（旧ドコモminiは11月30日で受付終了）" },
+  { id:"dcm_mini2_12", carrier:"docomo", name:"ドコモmini2 6〜12GB", cat:"mno", gb:12, price:2178, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["段階式料金","5G対応","dポイント"], note:"割引適用後の価格（基本4,598円）。みんなドコモ割550円（2回線以上）＋dカードお支払割550円（GOLD等）＋ドコモ光セット割1,210円＋ドコモでんきセット割110円適用。家族間の国内通話は無料。2026年12月1日受付開始" },
   { id:"dcm_debut_u15_s", carrier:"docomo", name:"スマホデビューU15 〜5GB", cat:"mno", gb:5, price:2508, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5〜15歳限定","段階式料金","親子割対象"], note:"5〜15歳限定・新規契約/機種変更が対象（他社からのMNPは対象外）。基本料金2,508円。ドコモ親子割1,100円引き＋dカードお支払割（GOLD会員550円引き）を併用すると最大1年間858円まで下がる（2年目以降は1,958円〜）。契約解除料は1年以内解約で1,100円（2025年7月1日以降新規契約が対象）" },
-  { id:"dcm_debut_u15_l", carrier:"docomo", name:"スマホデビューU15 5GB超〜20GB", cat:"mno", gb:20, price:3278, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5〜15歳限定","段階式料金","親子割対象"], note:"5〜15歳限定・新規契約/機種変更が対象（他社からのMNPは対象外）。基本料金3,278円。ドコモ親子割は5GB超〜20GB利用時1,870円引き。dカードお支払割との併用でさらに割引。契約解除料は1年以内解約で1,100円（2025年7月1日以降新規契約が対象）" },
+  { id:"dcm_debut_u15_l", carrier:"docomo", name:"スマホデビューU15 5GB超〜20GB", cat:"mno", gb:20, price:3278, callType:"従量(22円/30秒)", support:"店舗", network:"docomo", features:["5〜15歳限定","段階式料金","親子割対象"], note:"5〜15歳限定・新規契約/機種変更が対象（他社からのMNPは対象外）。基本料金3,278円。ドコモ親子割（5GB超〜20GBは1,870円引き）＋dカードお支払割（GOLD会員550円引き）を併用すると最大1年間858円（2年目以降は2,728円〜）。契約解除料は1年以内解約で1,100円（2025年7月1日以降新規契約が対象）" },
   { id:"au_value", carrier:"au", name:"auバリューリンクプラン 無制限", cat:"mno", gb:9999, price:5478, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["auスマートバリュー対応","家族割対象"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本8,008円）。1GB以下の利用で1,650円引き（実質3,828円）" },
   { id:"au_mini_1", carrier:"au", name:"スマホミニプラン＋（〜1GB）", cat:"mno", gb:1, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["少量利用で安い","段階式料金"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本4,928円）" },
   { id:"au_mini_3", carrier:"au", name:"スマホミニプラン＋（〜3GB）", cat:"mno", gb:3, price:4048, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["段階式料金","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本6,578円）" },
   { id:"au_mini_5", carrier:"au", name:"スマホミニプラン＋（〜5GB）", cat:"mno", gb:5, price:5698, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["段階式料金","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋家族割プラス(3人以上)1,210円＋auPAYカード割220円適用後の価格（基本8,228円）" },
-  { id:"au_u18_s", carrier:"au", name:"U18バリュープラン 〜10GB", cat:"mno", gb:10, price:1078, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["18歳以下限定","10GBに増量中","段階式料金"], note:"5〜18歳限定。auスマートバリュー550円＋家族割プラス550円＋auPAYカード割220円適用後の価格（基本2,398円）。U18ギガ増量キャンペーンで通常3GB→10GBに増量中。23歳になる月の翌月から通常料金へ変更" },
+  { id:"au_u18_s", carrier:"au", name:"U18バリュープラン 〜3GB", cat:"mno", gb:3, price:1078, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["18歳以下限定","段階式料金"], note:"5〜18歳限定。auスマートバリュー550円＋家族割プラス550円（3人以上）＋auPAYカード割220円適用後の価格（基本2,398円）。22歳までは3GB以下なら1,078円の2段階制。U18ギガ増量キャンペーンは新規受付終了" },
   { id:"au_u18_l", carrier:"au", name:"U18バリュープラン 〜20GB", cat:"mno", gb:20, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["18歳以下限定","段階式料金"], note:"5〜18歳限定。auスマートバリュー550円＋家族割プラス550円＋auPAYカード割220円適用後の価格（基本4,048円）。23歳になる月の翌月から通常料金へ変更" },
   { id:"au_senior", carrier:"au", name:"シニアバリュープラン（〜5GB）", cat:"mno", gb:5, price:2728, callType:"5分かけ放題込", support:"店舗", network:"au", features:["60歳以上限定","5分かけ放題込","auスマートバリュー対応"], note:"auスマートバリュー1,100円＋auPAYカード割220円適用後の価格（基本4,048円）。60歳以上限定プラン" },
-  { id:"uq_komikomi", carrier:"UQ mobile", name:"コミコミプランバリュー 35GB", cat:"sub", gb:35, price:3828, callType:"10分かけ放題", support:"店舗", network:"au", features:["Pontaパス込み","10分かけ放題","5G対応"], note:"1年間660円引きキャンペーン中（3,168円）" },
-  { id:"uq_toku_s", carrier:"UQ mobile", name:"トクトクプラン2（〜5GB）", cat:"sub", gb:5, price:1628, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["少量利用で安い","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円適用後の価格（基本4,048円）" },
-  { id:"uq_toku_l", carrier:"UQ mobile", name:"トクトクプラン2（〜30GB）", cat:"sub", gb:30, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["自宅セット割対応","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円適用後の価格（基本4,048円）" },
+  { id:"uq_komikomi", carrier:"UQ mobile", name:"コミコミプランバリュー 35GB", cat:"sub", gb:35, price:3828, callType:"10分かけ放題", support:"店舗", network:"au", features:["Pontaパス込み","10分かけ放題","5G対応"], note:"UQコミコミおトク割で加入から最大13カ月間660円引き（3,168円）。14カ月目以降もau PAY ゴールドカード会員なら割引継続（年会費11,000円は別）。5〜18歳とその家族はUQ親子応援割で翌月から1年間さらに1,100円引き（2,068円）＋3年間使える300GB付き" },
+  { id:"uq_toku_s", carrier:"UQ mobile", name:"トクトクプラン2（〜5GB）", cat:"sub", gb:5, price:1628, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["少量利用で安い","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円＋〜5GB割1,100円適用後の価格（基本4,048円）。5〜18歳とその家族はUQ親子応援割（翌月から1年間1,100円引き）が〜5GB割の代わりに適用" },
+  { id:"uq_toku_l", carrier:"UQ mobile", name:"トクトクプラン2（〜30GB）", cat:"sub", gb:30, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"au", features:["自宅セット割対応","5G対応","親子応援割対象"], note:"自宅セット割1,100円＋auPAYカード割220円適用後の価格（基本4,048円）。5〜18歳とその家族はUQ親子応援割で翌月から1年間1,100円引き（30GBまで1,628円）" },
   { id:"povo_3gb_30d",  carrier:"povo", name:"povo 3GB（30日間）",   cat:"mno", gb:3,   price:990,   callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
   { id:"povo_5gb_30d",  carrier:"povo", name:"povo 5GB（30日間）",   cat:"mno", gb:5,   price:1380,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
   { id:"povo_30gb_30d", carrier:"povo", name:"povo 30GB（30日間）",  cat:"mno", gb:30,  price:2780,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","30日間"], note:"基本料0円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_60gb_90d", carrier:"povo", name:"povo 60GB（90日間）",  cat:"mno", gb:60,  price:6490,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","90日間"], note:"基本料0円。1日あたり約72円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_90gb_90d", carrier:"povo", name:"povo 90GB（90日間）",  cat:"mno", gb:90,  price:7980,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","90日間"], note:"基本料0円。1日あたり約89円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_300gb_90d",carrier:"povo", name:"povo 300GB（90日間）", cat:"mno", gb:300, price:9834,  callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","90日間"], note:"基本料0円。1日あたり約109円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_150gb_180d",carrier:"povo", name:"povo 150GB（180日間）",cat:"mno", gb:150, price:12980, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","180日間"], note:"基本料0円。1日あたり約72円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_60gb_365d", carrier:"povo", name:"povo 60GB（365日間）", cat:"mno", gb:60,  price:13200, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","365日間"], note:"基本料0円。1日あたり約36円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_180gb_180d",carrier:"povo", name:"povo 180GB（180日間）",cat:"mno", gb:180, price:14880, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","180日間"], note:"基本料0円。1日あたり約83円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_120gb_365d",carrier:"povo", name:"povo 120GB（365日間）",cat:"mno", gb:120, price:21600, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","365日間"], note:"基本料0円。1日あたり約59円。128kbpsの低速通信は無料で使い放題" },
-  { id:"povo_360gb_365d",carrier:"povo", name:"povo 360GB（365日間）",cat:"mno", gb:360, price:26400, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","超大容量","365日間"], note:"基本料0円。1日あたり約72円。128kbpsの低速通信は無料で使い放題" },
-  { id:"sb_unlimited", carrier:"SoftBank", name:"メリハリ無制限＋", cat:"mno", gb:9999, price:5478, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["2GB以下自動割引","5G対応","家族割対象"], note:"割引適用後の価格（基本7,975円）。新みんな家族割1,210円＋おうち割光セット1,100円＋PayPayカード割187円適用。2026年7月1日より550円値上げ" },
-  { id:"sb_mini1", carrier:"SoftBank", name:"ミニフィットプラン＋ 〜1GB", cat:"mno", gb:1, price:2508, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金","少量利用で安い"], note:"おうち割光セット1,100円適用後の価格（基本3,608円）。2026年7月1日より330円値上げ" },
-  { id:"sb_mini2", carrier:"SoftBank", name:"ミニフィットプラン＋ 〜2GB", cat:"mno", gb:2, price:3608, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金"], note:"おうち割光セット1,100円適用後の価格（基本4,708円）。2026年7月1日より330円値上げ" },
-  { id:"sb_mini3", carrier:"SoftBank", name:"ミニフィットプラン＋ 〜3GB", cat:"mno", gb:3, price:4708, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金"], note:"おうち割光セット1,100円適用後の価格（基本5,808円）。2026年7月1日より330円値上げ" },
-  { id:"sb_debut4",  carrier:"SoftBank", name:"スマホデビュープラン＋ 4GB",  cat:"mno", gb:4,  price:1078, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","5〜18歳/ガラケー乗換対象"], note:"新規（5〜18歳）・ガラケーからの乗換/機種変更限定。12ヶ月間1,078円、14ヶ月目から2,266円" },
-  { id:"sb_debut20", carrier:"SoftBank", name:"スマホデビュープラン＋ 20GB", cat:"mno", gb:20, price:2728, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","60歳以上もお得"], note:"新規（5〜18歳）・ガラケーからの乗換/機種変更限定。12ヶ月間2,728円、14ヶ月目から3,916円" },
+  { id:"povo_90gb_90d", carrier:"povo", name:"povo 90GB（90日間）", cat:"mno", gb:30, price:2660, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","トッピング制","90日間"], note:"90日間で7,980円・90GBのトッピング。表示は30日あたりの換算（約30GB・約2,660円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_60gb_365d", carrier:"povo", name:"povo 60GB（365日間）", cat:"mno", gb:5, price:1085, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","365日間"], note:"365日間で13,200円・60GBのトッピング。表示は30日あたりの換算（約5GB・約1,085円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_180gb_180d", carrier:"povo", name:"povo 180GB（180日間）", cat:"mno", gb:30, price:2480, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","180日間"], note:"180日間で14,880円・180GBのトッピング。表示は30日あたりの換算（約30GB・約2,480円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_120gb_365d", carrier:"povo", name:"povo 120GB（365日間）", cat:"mno", gb:10, price:1775, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","大容量","365日間"], note:"365日間で21,600円・120GBのトッピング。表示は30日あたりの換算（約10GB・約1,775円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"povo_360gb_365d", carrier:"povo", name:"povo 360GB（365日間）", cat:"mno", gb:30, price:2170, callType:"従量(22円/30秒)", support:"オンライン", network:"au", features:["基本料0円","超大容量","365日間"], note:"365日間で26,400円・360GBのトッピング。表示は30日あたりの換算（約30GB・約2,170円）。基本料0円。128kbpsの低速通信は無料で使い放題" },
+  { id:"sb_unlimited", carrier:"SoftBank", name:"テイガク無制限", cat:"mno", gb:9999, price:5148, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["データ無制限","5G対応","家族割対象"], note:"割引適用後の価格（基本8,008円）。新みんな家族割1,210円（3人以上）＋おうち割 光セット1,100円＋PayPayカード ゴールド割550円適用（通常のPayPayカードは330円引き）。光・Airに新規加入なら翌月から1年間おうちスマホ割でさらに割引" },
+  { id:"sb_mini1", carrier:"SoftBank", name:"ミニフィット２ 〜2GB", cat:"mno", gb:2, price:3058, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金","少量利用で安い"], note:"割引適用後の価格（基本5,258円）。おうち割 光セット1,100円＋PayPayカード ゴールド割550円＋新みんな家族割550円（3人以上）適用" },
+  { id:"sb_mini2", carrier:"SoftBank", name:"ミニフィット２ 〜5GB", cat:"mno", gb:5, price:4158, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["段階式料金"], note:"割引適用後の価格（基本6,358円）。おうち割 光セット1,100円＋PayPayカード ゴールド割550円＋新みんな家族割550円（3人以上）適用。2GBを超えた月はこの料金" },
+  { id:"sb_debut4",  carrier:"SoftBank", name:"スマホデビュープラン２ 〜3GB",  cat:"mno", gb:3,  price:858, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","5〜18歳/ガラケー乗換対象"], note:"新規（5〜18歳）、ガラケーからの乗換・機種変更（5〜18歳・60歳以上）が対象。基本1,958円から新みんな家族割550円（3人以上）＋PayPayカード ゴールド割550円適用後の価格" },
+  { id:"sb_debut20", carrier:"SoftBank", name:"スマホデビュープラン２ 〜30GB", cat:"mno", gb:30, price:3146, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["初スマホ向け","段階式料金"], note:"新規（5〜18歳）、ガラケーからの乗換・機種変更（5〜18歳・60歳以上）が対象。3GBを超えた月は30GBまでこの料金（新みんな家族割＋PayPayカード ゴールド割適用後）" },
   { id:"linemo3",  carrier:"SoftBank", name:"LINEMOベストプラン 3GB",   cat:"mno", gb:3,  price:990,  callType:"従量(22円/30秒)", support:"オンライン", network:"SoftBank", features:["LINEギガフリー","低価格"], note:"LINEトーク・通話使い放題。通話準定額（5分）は通常550円→7ヶ月間0円キャンペーン中。通話定額は通常1,650円→7ヶ月間1,100円キャンペーン中" },
-  { id:"ym_s", carrier:"Y!mobile", name:"シンプル3 S 5GB", cat:"sub", gb:5, price:1298, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割光セット1,650円＋PayPayゴールドカード割550円適用後の価格（基本3,498円）。2026年6月2日より220円値上げ" },
-  { id:"ym_m", carrier:"Y!mobile", name:"シンプル3 M 30GB", cat:"sub", gb:30, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割光セット1,650円＋PayPayゴールドカード割550円適用後の価格（基本4,598円）。2026年6月2日より220円値上げ" },
-  { id:"ym_l", carrier:"Y!mobile", name:"シンプル3 L 35GB", cat:"sub", gb:35, price:3498, callType:"10分かけ放題込", support:"店舗", network:"SoftBank", features:["10分かけ放題込","PayPay連携","おうち割対応"], note:"おうち割光セット1,650円＋PayPayゴールドカード割550円適用後の価格（基本5,698円）。2026年6月2日より220円値上げ" },
+  { id:"linemo10", carrier:"SoftBank", name:"LINEMOベストプラン 〜10GB", cat:"mno", gb:10, price:2090, callType:"従量(22円/30秒)", support:"オンライン", network:"SoftBank", features:["LINEギガフリー","段階式料金"], note:"3GBを超えた月は10GBまでこの料金。LINEトーク・通話はギガ消費なし" },
+  { id:"linemoV", carrier:"SoftBank", name:"LINEMOベストプランV 30GB", cat:"mno", gb:30, price:2970, callType:"5分かけ放題込", support:"オンライン", network:"SoftBank", features:["5分かけ放題込","LINEギガフリー"], note:"5分以内の国内通話が無料。LINEトーク・通話はギガ消費なし" },
+  { id:"ym_s", carrier:"Y!mobile", name:"シンプル3 S 5GB", cat:"sub", gb:5, price:1298, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本3,278円）。PayPayカード ゴールドなら858円（年会費11,000円は別）" },
+  { id:"ym_m", carrier:"Y!mobile", name:"シンプル3 M 30GB", cat:"sub", gb:30, price:2398, callType:"従量(22円/30秒)", support:"店舗", network:"SoftBank", features:["PayPay連携","おうち割対応","家族割対象"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本4,378円）。PayPayカード ゴールドなら1,958円（年会費11,000円は別）。5〜18歳とその家族はワイモバ親子割で翌月から12カ月間さらに1,100円引き" },
+  { id:"ym_l", carrier:"Y!mobile", name:"シンプル3 L 35GB", cat:"sub", gb:35, price:3498, callType:"10分かけ放題込", support:"店舗", network:"SoftBank", features:["10分かけ放題込","PayPay連携","おうち割対応"], note:"おうち割 光セット(A)1,650円＋PayPayカード割330円適用後の価格（基本5,478円）。PayPayカード ゴールドなら3,058円（年会費11,000円は別）。5〜18歳とその家族はワイモバ親子割で翌月から12カ月間さらに1,100円引き" },
   { id:"rak3", carrier:"楽天モバイル", name:"最強プラン 〜3GB", cat:"sub", gb:3, price:1078, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","楽天ポイント"], note:"通常1,078円。最強家族割で110円引き（968円）。12歳以下は最大440円引き（3GB超過後は110円引き）。22歳以下は110円引き。パートナーエリア(au回線)はデータ制限あり" },
   { id:"rak20", carrier:"楽天モバイル", name:"最強プラン 〜20GB", cat:"sub", gb:20, price:2178, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","楽天ポイント","5G"], note:"通常2,178円。最強家族割で110円引き（2,068円）。22歳以下は110円引き。3GB超から自動で2,178円" },
   { id:"rakU", carrier:"楽天モバイル", name:"最強プラン 無制限", cat:"sub", gb:9999, price:3278, callType:"Rakuten Link無料", support:"店舗", network:"楽天/au", features:["通話無料(RLink)","海外2GB無料"], note:"通常3,278円。最強家族割で110円引き（3,168円）。22歳以下は110円引き。65歳以上は最大990ポイント還元（最強シニアプログラム）。20GB超から自動で3,278円" },
   { id:"iij2",  carrier:"IIJmio", name:"ギガプラン 2GB",  cat:"mvno", gb:2,  price:850,  callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["低価格","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
-  { id:"iij5",  carrier:"IIJmio", name:"ギガプラン 5GB",  cat:"mvno", gb:5,  price:950,  callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["低価格","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間500円" },
-  { id:"iij10", carrier:"IIJmio", name:"ギガプラン 10GB", cat:"mvno", gb:10, price:1400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間1,250円" },
-  { id:"iij15", carrier:"IIJmio", name:"ギガプラン 15GB", cat:"mvno", gb:15, price:1600, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間700円" },
-  { id:"iij25", carrier:"IIJmio", name:"ギガプラン 25GB", cat:"mvno", gb:25, price:2000, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間35GBに増量" },
-  { id:"iij35", carrier:"IIJmio", name:"ギガプラン 35GB", cat:"mvno", gb:35, price:2400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間45GBに増量" },
-  { id:"iij45", carrier:"IIJmio", name:"ギガプラン 45GB", cat:"mvno", gb:45, price:3300, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間55GBに増量" },
-  { id:"iij55", carrier:"IIJmio", name:"ギガプラン 55GB", cat:"mvno", gb:55, price:3900, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。キャンペーン中（〜2026/6/8）は6ヶ月間65GBに増量" },
+  { id:"iij5",  carrier:"IIJmio", name:"ギガプラン 5GB",  cat:"mvno", gb:5,  price:950,  callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["低価格","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij10", carrier:"IIJmio", name:"ギガプラン 10GB", cat:"mvno", gb:10, price:1400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij15", carrier:"IIJmio", name:"ギガプラン 15GB", cat:"mvno", gb:15, price:1600, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij25", carrier:"IIJmio", name:"ギガプラン 25GB", cat:"mvno", gb:25, price:2000, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij35", carrier:"IIJmio", name:"ギガプラン 35GB", cat:"mvno", gb:35, price:2400, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可。2026年11月5日からのキャンペーンで最大3カ月間 月額50%OFF（終了日未定）" },
+  { id:"iij45", carrier:"IIJmio", name:"ギガプラン 45GB", cat:"mvno", gb:45, price:3300, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
+  { id:"iij55", carrier:"IIJmio", name:"ギガプラン 55GB", cat:"mvno", gb:55, price:3900, callType:"従量(11円/30秒)", support:"オンライン", network:"docomo/au", features:["大容量","安定品質","複数SIM割引"], note:"音声eSIM対応。ドコモ/au回線選択可" },
   { id:"mineo_d3", carrier:"mineo", name:"マイピタ 3GB（音声）", cat:"mvno", gb:3, price:1298, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越","音声通話付き"], note:"ドコモ/au/ソフトバンク回線から選択可" },
   { id:"mineo_d15", carrier:"mineo", name:"マイピタ 15GB（音声）", cat:"mvno", gb:15, price:1958, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越","音声通話付き"], note:"ドコモ/au/ソフトバンク回線から選択可" },
   { id:"mineo_d30", carrier:"mineo", name:"マイピタ 30GB（音声）", cat:"mvno", gb:30, price:2178, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["3社回線選択","パケット繰越"], note:"ドコモ/au/ソフトバンク回線から選択可" },
-  { id:"mineo_sp", carrier:"mineo", name:"マイそく プレミアム（無制限）", cat:"mvno", gb:9999, price:2200, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大5Mbps","3社回線選択"], note:"月〜金12時台は最大200kbpsに制限" },
-  { id:"mineo_ss", carrier:"mineo", name:"マイそく スタンダード（無制限）", cat:"mvno", gb:9999, price:990, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大1.5Mbps","低価格"], note:"月〜金12時台は最大32kbpsに制限" },
-  { id:"mineo_sl", carrier:"mineo", name:"マイそく ライト（無制限）", cat:"mvno", gb:9999, price:660, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大300kbps","超低価格"], note:"月〜金12時台は最大32kbpsに制限" },
-  { id:"mineo_su", carrier:"mineo", name:"マイそく スーパーライト（無制限）", cat:"mvno", gb:9999, price:250, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大32kbps","最安水準"], note:"新規申込のみ" },
-  { id:"nuro3",  carrier:"NUROモバイル", name:"バリュープラス VSプラン 3GB",  cat:"mvno", gb:3,  price:792,  callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["最安水準","3社回線選択"], note:"nuro光セット割あり。バリューデータフリー・Gigaプラス非対応" },
+  { id:"mineo_sp", lowSpeed:true, carrier:"mineo", name:"マイそく プレミアム（無制限）", cat:"mvno", gb:9999, price:2200, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大5Mbps","3社回線選択"], note:"月〜金12時台は最大200kbpsに制限" },
+  { id:"mineo_ss", lowSpeed:true, carrier:"mineo", name:"マイそく スタンダード（無制限）", cat:"mvno", gb:9999, price:990, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大1.5Mbps","低価格"], note:"月〜金12時台は最大32kbpsに制限" },
+  { id:"mineo_sl", lowSpeed:true, carrier:"mineo", name:"マイそく ライト（無制限）", cat:"mvno", gb:9999, price:660, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大300kbps","超低価格"], note:"月〜金12時台は最大32kbpsに制限" },
+  { id:"mineo_su", lowSpeed:true, carrier:"mineo", name:"マイそく スーパーライト（無制限）", cat:"mvno", gb:9999, price:250, callType:"従量(22円/30秒)", support:"オンライン", network:"3社選択", features:["最大32kbps","超低価格"], note:"新規申込のみ" },
+  { id:"nuro3",  carrier:"NUROモバイル", name:"バリュープラス VSプラン 3GB",  cat:"mvno", gb:3,  price:792,  callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["低価格","3社回線選択"], note:"nuro光セット割あり。バリューデータフリー・Gigaプラス非対応" },
   { id:"nuro5",  carrier:"NUROモバイル", name:"バリュープラス VMプラン 5GB",  cat:"mvno", gb:5,  price:990,  callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス3GB","3社回線選択"], note:"nuro光セット割あり。LINEトーク使い放題。Gigaプラス3GB付き" },
   { id:"nuro10", carrier:"NUROモバイル", name:"バリュープラス VLプラン 10GB", cat:"mvno", gb:10, price:1485, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス6GB","3社回線選択"], note:"nuro光セット割あり。LINEトーク使い放題。Gigaプラス6GB付き" },
   { id:"nuro15", carrier:"NUROモバイル", name:"バリュープラス VLLプラン 15GB", cat:"mvno", gb:15, price:1790, callType:"従量(11円/30秒)", support:"オンライン", network:"3社選択", features:["LINEギガフリー","Gigaプラス9GB","3社回線選択"], note:"LINEトーク使い放題。Gigaプラス9GB付き" },
@@ -163,6 +173,7 @@ const OPTIONS = {
       { carrier:"UQ mobile", name:"通話放題ライト", price:880, note:"1回10分以内の国内通話が24時間かけ放題" },
       { carrier:"UQ mobile", name:"通話放題", price:1980, note:"国内通話が24時間かけ放題" },
       { carrier:"Y!mobile", name:"だれとでも定額＋", price:880, note:"1回10分以内の国内通話が何度でも無料" },
+      { carrier:"ahamo", name:"かけ放題オプション", price:1100, note:"国内通話完全かけ放題（5分以内は基本料金に込み）" },
       { carrier:"povo", name:"5分以内通話かけ放題", price:550, note:"1回5分以内の国内通話が無料" },
       { carrier:"povo", name:"通話かけ放題", price:1650, note:"国内通話完全かけ放題" },
       { carrier:"楽天モバイル", name:"Rakuten Linkで無料", price:0, note:"Rakuten Linkアプリ使用で国内通話無料" },
@@ -189,22 +200,43 @@ const QUESTIONS = [
     opts:[{ label:"はい・家族割を使いたい", val:"yes", icon:"👨‍👩‍👧" },{ label:"いいえ・バラバラでOK", val:"no", icon:"🙆" },{ label:"まだ決まっていない", val:"undecided", icon:"🤔" }] },
 ];
 
+// 通話の種類を判定（完全かけ放題 / 10分 / 5分 / 従量）
+function callLevel(plan) {
+  const t = plan.callType;
+  if (t.includes("完全かけ放題") || t.includes("Rakuten")) return "full";
+  if (t.includes("10分")) return "10";
+  if (t.includes("5分")) return "5";
+  return "none";
+}
+
 function scorePlan(plan, a) {
   let sc = 0;
-  if (a.budget==="low") sc += plan.gb<=3?35:plan.gb<=10?10:-10;
-  if (a.budget==="mid") sc += plan.gb>=3&&plan.gb<=10?35:plan.gb<=15?15:0;
-  if (a.budget==="high") sc += plan.gb>=10&&plan.gb<=30?35:plan.gb>=5?10:0;
-  if (a.budget==="any") sc += plan.gb>=30||plan.gb>=9999?35:plan.gb>=20?20:5;
+  if (plan.lowSpeed) {
+    // 速度制限つき無制限は「容量が多い」とは扱わない
+    if (a.budget==="low") sc += 10;
+    if (a.budget==="mid") sc -= 5;
+    if (a.budget==="high"||a.budget==="any") sc -= 25;
+  } else {
+    // 使う量を満たし、かつ持て余さない容量を高く評価する
+    if (a.budget==="low") sc += plan.gb<=10?30:plan.gb<=30?15:5;
+    if (a.budget==="mid") sc += plan.gb>=5&&plan.gb<=20?35:plan.gb>=3?15:0;
+    if (a.budget==="high") sc += plan.gb>=20?35:plan.gb>=10?15:0;
+    if (a.budget==="any") sc += plan.gb>=30?35:plan.gb>=20?15:0;
+  }
+  // 月額料金（安いほど加点、最大20点）
+  sc += (5000 - Math.min(plan.price, 5000)) / 250;
   // 機種購入予定
   if (a.usage==="heavy") sc += ["docomo","au","SoftBank"].includes(plan.carrier)?25:-5; // 最新機種→大手優先
   if (a.usage==="light") sc += 5; // そのまま使う→どこでもOK
   if (a.usage==="call") sc += plan.cat==="mvno"?15:plan.cat==="sub"?10:5; // 安い機種→格安・サブ優先
   if (a.usage==="data") sc += 5; // 未定→フラット
-  if (a.call==="none") sc += plan.callType.includes("従量")?5:0;
-  if (a.call==="light") sc += plan.callType.includes("5分")?20:plan.callType.includes("従量")?8:15;
-  if (a.call==="heavy") sc += (plan.callType.includes("無制限")||plan.callType.includes("Rakuten"))?30:plan.callType.includes("5分")?12:0;
-  if (a.call==="work") sc += (plan.callType.includes("無制限")||plan.callType.includes("Rakuten"))?35:plan.callType.includes("5分")?15:0;
+  const cl = callLevel(plan);
+  if (a.call==="none") sc += cl==="none"?5:0;
+  if (a.call==="light") sc += {full:15,"10":20,"5":20,none:8}[cl];
+  if (a.call==="heavy") sc += {full:30,"10":18,"5":12,none:0}[cl];
+  if (a.call==="work") sc += {full:35,"10":20,"5":15,none:0}[cl];
   if (a.support==="store") sc += plan.support==="店舗"?25:-15;
+  if (a.support==="phone") sc += plan.support==="店舗"?8:5;
   if (a.support==="online") sc += plan.support==="オンライン"?10:5;
   if (a.support==="none") sc += 5;
   if (a.family==="yes") sc += ["docomo","au","SoftBank","UQ mobile","Y!mobile"].includes(plan.carrier)?15:0;
@@ -221,7 +253,7 @@ function scorePlan(plan, a) {
 
 function recommendOptions(plan, a) {
   const rec = [];
-  const hasFullCall = plan.callType.includes("無制限")||plan.callType.includes("Rakuten");
+  const hasFullCall = callLevel(plan)==="full";
   const isSeniorPlan = plan.id === "au_senior";
   let callOpts = OPTIONS.call.items.filter(o=>o.carrier===plan.carrier);
   if (!hasFullCall && callOpts.length && (a.call==="heavy"||a.call==="work"||a.call==="light")) {
@@ -248,8 +280,8 @@ function PrivacyModal({ onClose }) {
           <p style={{marginBottom:12}}>当サイト「スマホプランかんたん診断」（以下「当サイト」）は、ユーザーのプライバシーを尊重し、個人情報の保護に努めます。</p>
           <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ 広告について</div>
           <p style={{marginBottom:12}}>当サイトはA8.net等のアフィリエイトプログラムに参加しています。リンク経由で購入・申し込みされた場合に報酬を受け取ることがあります。紹介している商品・サービスの選定には公平性を保つよう努めています。</p>
-          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ アクセス解析ツール（Googleアナリティクス）について</div>
-          <p style={{marginBottom:12}}>当サイトではGoogleアナリティクスを使用してアクセス情報を収集しています。Googleアナリティクスはデータ収集のためにCookieを使用しており、このデータはGoogleのプライバシーポリシーに基づいて管理されます。収集されるデータは個人を特定するものではありません。Cookieの使用を無効にしたい場合は、お使いのブラウザの設定よりCookieを無効にしてください。</p>
+          <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ アクセス解析について</div>
+          <p style={{marginBottom:12}}>当サイトでは現在、アクセス解析ツールは使用していません。診断の回答内容はお使いのブラウザ内でのみ処理され、当サイトや第三者に送信・保存されることはありません。今後アクセス解析ツールを導入する場合は、本ポリシーを更新してお知らせします。</p>
           <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ Cookieについて</div>
           <p style={{marginBottom:12}}>当サイトではCookieを使用することがあります。Cookieはウェブサイトの利便性向上のために使用されるものであり、個人情報を含むものではありません。</p>
           <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ お問い合わせフォームについて</div>
@@ -258,7 +290,7 @@ function PrivacyModal({ onClose }) {
           <p style={{marginBottom:12}}>掲載内容の正確性・最新性を保証するものではありません。料金・サービス内容は各社公式サイトにてご確認ください。当サイトの情報をもとに生じたいかなる損害についても責任を負いかねます。</p>
           <div style={{fontWeight:900,marginBottom:6,fontSize:12}}>■ プライバシーポリシーの変更</div>
           <p style={{marginBottom:12}}>本ポリシーは予告なく変更する場合があります。変更後は当サイトに掲載した時点で有効となります。</p>
-          <p style={{color:"#607d8b",fontSize:10}}>制定日：2026年4月</p>
+          <p style={{color:"#607d8b",fontSize:10}}>制定日：2026年4月／改定日：2026年12月1日</p>
         </div>
       </div>
     </div>
@@ -566,26 +598,41 @@ function CarrierGroup({ carrier, plans, showCallType=true }) {
   );
 }
 
-async function fetchAIResult(answers, topPlans) {
-  const qa = QUESTIONS.map(q => {
-    const c = q.opts.find(o=>o.val===answers[q.id]);
-    return `・${q.q} → ${c?.label||"未回答"}`;
-  }).join("\n");
-  const planList = topPlans.slice(0,3).map((p,i)=>
-    `プラン${["A","B","C"][i]}: ${p.carrier}「${p.name}」月${p.price.toLocaleString()}円 (${p.gb>=9999?"無制限":p.gb+"GB"}, ${p.callType})`
-  ).join("\n");
-  const res = await fetch("https://api.anthropic.com/v1/messages",{
-    method:"POST", headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:600,
-      messages:[{ role:"user", content:
-        `あなたは携帯ショップのAIアシスタントです。お客様の回答をもとに提案文を書いてください。\n\n【お客様の回答】\n${qa}\n\n【おすすめプラン】\n${planList}\n\nJSONのみ返してください:\n{"headline":"一言キャッチ(20文字以内)","summary":"選定理由(60-80文字・です・ます調)","comments":["プランAひとこと(40文字以内)","プランBひとこと(40文字以内)","プランCひとこと(40文字以内)"]}`
-      }]
-    })
-  });
-  const data = await res.json();
-  const text = data.content?.[0]?.text||"";
-  try { const s=text.indexOf("{"),e=text.lastIndexOf("}"); return JSON.parse(text.slice(s,e+1)); }
-  catch { return null; }
+// 回答とプランの内容から、選んだ理由を文章にする（外部通信なし）
+function answerLabel(id, answers) {
+  const q = QUESTIONS.find(x=>x.id===id);
+  const o = q && q.opts.find(x=>x.val===answers[id]);
+  return o ? o.label.replace(/\n/g," ") : "";
+}
+
+function planReasons(plan, a) {
+  const r = [];
+  const cl = callLevel(plan);
+  const gbText = plan.lowSpeed ? "速度制限つきの使い放題" : plan.gb>=9999 ? "データ無制限" : `月${plan.gb}GB`;
+  if (a.budget==="low" && (plan.gb<=10 || plan.lowSpeed)) r.push(`${gbText}で、Wi-Fi中心の使い方に合う容量`);
+  else if (a.budget==="mid" && plan.gb>=5 && plan.gb<=20) r.push(`${gbText}で、普段使いにちょうどよい容量`);
+  else if (a.budget==="high" && plan.gb>=20 && !plan.lowSpeed) r.push(`${gbText}で、よく使う人も安心な容量`);
+  else if (a.budget==="any" && plan.gb>=30 && !plan.lowSpeed) r.push(`${gbText}で、たっぷり使える`);
+  if ((a.call==="heavy"||a.call==="work") && cl==="full") r.push("国内通話が無料・かけ放題");
+  else if ((a.call==="heavy"||a.call==="work"||a.call==="light") && (cl==="10"||cl==="5")) r.push(`${cl}分以内の通話が料金に込み`);
+  if (a.support==="store" && plan.support==="店舗") r.push("店舗で相談できる");
+  if (a.support==="online" && plan.support==="オンライン") r.push("オンラインで手続きが完結");
+  if (a.family==="yes" && ["docomo","au","SoftBank","UQ mobile","Y!mobile"].includes(plan.carrier)) r.push("家族割の対象");
+  if (plan.price<=1500) r.push(`月${plan.price.toLocaleString()}円から使える`);
+  return r.slice(0,3).join("・");
+}
+
+function buildExplain(answers, plans) {
+  const parts = [
+    `データは「${answerLabel("budget",answers)}」`,
+    `通話は「${answerLabel("call",answers)}」`,
+    `サポートは「${answerLabel("support",answers)}」`,
+  ];
+  return {
+    headline: "あなたの回答に合うプラン",
+    summary: `${parts.join("、")}という回答をもとに、条件に近い順で各社1プランずつ選びました。`,
+    comments: plans.map(p=>planReasons(p, answers)),
+  };
 }
 
 const CARRIER_STYLE = {
@@ -690,7 +737,7 @@ function PlanCard({ plan, rank, comment, answers }) {
             background:C.card2, borderRadius:8, padding:"8px 12px", marginBottom:10,
             borderLeft:`3px solid ${cs.color}`, fontSize:12, color:C.text, lineHeight:1.65,
           }}>
-            <span style={{color:cs.color,fontWeight:700,fontSize:10,marginRight:6}}>AI</span>
+            <span style={{color:cs.color,fontWeight:700,fontSize:10,marginRight:6}}>ポイント</span>
             {comment}
           </div>
         )}
@@ -777,12 +824,11 @@ function App() {
     setStep(0); setAnswers({}); setResults([]); setAiData(null); setScreen("top");
   }
 
-  async function answer(val) {
+  function answer(val) {
     const newAns = {...answers,[QUESTIONS[step].id]:val};
     setAnswers(newAns);
     if (step<QUESTIONS.length-1){ setStep(step+1); return; }
-    setScreen("loading");
-    const scored = PLANS.map(p=>({...p,score:scorePlan(p,newAns)})).sort((a,b)=>b.score-a.score);
+    const scored = PLANS.map(p=>({...p,score:scorePlan(p,newAns)})).sort((a,b)=>(b.score-a.score)||(a.price-b.price));
     // キャリアごとに1つだけ表示
     const seen = new Set();
     const unique = scored.filter(p => {
@@ -791,8 +837,9 @@ function App() {
       return true;
     }).slice(0,5);
     setResults(unique);
-    try { const ai=await fetchAIResult(newAns,scored); setAiData(ai); } catch {}
+    setAiData(buildExplain(newAns, unique));
     setScreen("result");
+    window.scrollTo(0,0);
   }
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -812,7 +859,7 @@ function App() {
       justifyContent:"center",
     }}>
       <div style={{display:"flex", width:"100%", maxWidth: isMobile ? 480 : 900}}>
-      {[["diagnose","🔍","AI診断"],["list","📋","プラン一覧"],["data","📡","データSIM"],["guide","📖","Q&A"]].map(([key,icon,label])=>(
+      {[["diagnose","🔍","プラン診断"],["list","📋","プラン一覧"],["data","📡","データSIM"],["guide","📖","Q&A"]].map(([key,icon,label])=>(
         <button key={key} onClick={()=>{ setTab(key); if(key==="diagnose") setScreen("top"); }} style={{
           flex:1, padding:"12px 0", border:"none", background:"none",
           color: tab===key ? C.accent : C.sub,
@@ -1061,7 +1108,7 @@ function App() {
         qa:[
           { q:"楽天モバイルってどんなサービス？", a:"楽天グループが提供する第4のキャリアです。自社回線を持つMNO（移動体通信事業者）で、データ使用量に応じて料金が変わる段階制プランが特徴です。" },
           { q:"どんなプランがある？", a:"Rakuten最強プランの1つのみというシンプル構成です。〜3GBなら1,078円、〜20GBなら2,178円、無制限でも3,278円と、使った分だけ支払う仕組みです。" },
-          { q:"楽天モバイルのメリットは？", a:"①データ無制限でも3,278円と業界最安級②Rakuten Linkアプリで国内通話が無料③楽天ポイントが貯まる・使える④楽天市場での買い物がポイントアップ、といった点が挙げられます。" },
+          { q:"楽天モバイルのメリットは？", a:"①データ無制限でも月3,278円②Rakuten Linkアプリで国内通話が無料③楽天ポイントが貯まる・使える④楽天市場での買い物がポイントアップ、といった点が挙げられます。" },
           { q:"注意点はある？", a:"建物内や地下では電波が弱い場合があります。ただしauローミングにより人口カバー率は99.9%を超えており、以前と比べて大幅に改善されています。" },
         ],
         related:["carrier","online","mnp"]
@@ -1070,8 +1117,8 @@ function App() {
         id:"ahamo", icon:"🔵", title:"ahamoのメリットを教えて！",
         qa:[
           { q:"ahamoってどんなサービス？", a:"docomoが提供するオンライン専用プランです。申し込みからサポートまで基本的にオンラインで完結する代わりに、docomo品質の回線を割安で使えます。" },
-          { q:"どんなプランがある？", a:"30GB・2,970円（5分かけ放題込み）の1プラン構成です。さらに大盛りオプション（+80GB・1,980円）を追加すれば110GBまで使えます。" },
-          { q:"ahamoのメリットは？", a:"①docomo回線そのままの高品質通信②5分かけ放題が標準で込み③海外ローミングが30GBまで無料④割引なしでもシンプルに安い、といった点が挙げられます。" },
+          { q:"どんなプランがある？", a:"使ったデータ量で料金が自動的に切り替わる段階制の1プランです。40GBまで3,135円、60GBまで4,125円、120GBまで5,115円で、5分以内の国内通話が料金に含まれます。" },
+          { q:"ahamoのメリットは？", a:"①docomo回線そのままの高品質通信②5分かけ放題が標準で込み③対象の国・地域で海外データ通信が月40GBまで追加料金なし④割引の条件なしでも料金がわかりやすい、といった点が挙げられます。" },
           { q:"注意点はある？", a:"店舗での無料サポートは受けられません（有償サポートは可能）。オンラインでの手続きに不安がある方は、店舗サポートのあるサブブランドを検討しましょう。" },
         ],
         related:["online","povo","mnp"]
@@ -1090,7 +1137,7 @@ function App() {
         id:"online", icon:"💻", title:"オンライン専用プランって何が違うの？",
         qa:[
           { q:"オンライン専用プランとは何ですか？", a:"店舗での契約・サポートを省くことで料金を大幅に下げたプランです。ahamo・povo・LINEMOなどが代表例です。" },
-          { q:"どんなメリットがありますか？", a:"料金が安い点が最大のメリットです。ahamoは30GBで2,970円と大容量ながらコスパ抜群。手続きはすべてスマホやPCから完結できます。" },
+          { q:"どんなメリットがありますか？", a:"店舗の費用がかからない分、料金が抑えられている点がメリットです。たとえばahamoは40GBまで3,135円（5分かけ放題込み）です。手続きはすべてスマホやPCから完結できます。" },
           { q:"デメリットはありますか？", a:"困ったときに店舗に行けない点がデメリットです。チャットや電話サポートは用意されていますが、対面でのサポートを求める方には不向きです。" },
           { q:"どんな人におすすめ？", a:"スマホ操作に慣れていて、自分で設定や手続きができる方向けです。サポートより料金の安さを優先したい方に最適です。" },
         ],
@@ -1241,7 +1288,7 @@ function App() {
         id:"roaming", icon:"✈️", title:"海外でスマホを使うには？",
         qa:[
           { q:"海外旅行中もそのままスマホを使えますか？", a:"多くのキャリアでは国際ローミングサービスに対応しており、追加の手続きなしで海外でも通話・データ通信が利用できます（対応エリア・プランは要確認）。" },
-          { q:"料金はどうなりますか？", a:"定額で使えるプランを用意しているキャリアも多く、例えば楽天モバイルは対象国で毎月2GBまで海外データ無料、ahamoは対象国・地域で30GBまで海外ローミングが無料など、キャリアによって条件が異なります。" },
+          { q:"料金はどうなりますか？", a:"定額で使えるプランを用意しているキャリアも多く、例えば楽天モバイルは対象国で毎月2GBまで海外データ無料、ahamoは対象国・地域で月40GBまで海外データ通信が追加料金なしなど、キャリアによって条件が異なります。" },
           { q:"海外用のSIMを別に用意した方がいい？", a:"長期滞在や大容量通信が必要な場合は、現地SIMや海外用eSIMを別途用意した方が割安になることがあります。短期旅行なら手持ちのキャリアのローミングサービスで十分な場合が多いです。" },
           { q:"出発前に確認しておくことは？", a:"契約中のプランが国際ローミングに対応しているか、対応エリアや無料になるデータ量の上限を事前に確認しておきましょう。海外での高額請求トラブルを防げます。" },
         ],
@@ -1407,17 +1454,17 @@ function App() {
           display:"inline-block",fontSize:10,fontWeight:700,letterSpacing:3,
           color:C.accent,background:C.accentG,border:`1px solid ${C.accent}44`,
           padding:"5px 14px",borderRadius:20,marginBottom:18,
-        }}>AIかんたん診断</div>
+        }}>無料・登録不要</div>
         <div style={{
           fontSize:44,fontWeight:900,lineHeight:1.15,letterSpacing:-1,marginBottom:12,
           background:`linear-gradient(135deg,${C.text} 0%,${C.accent} 100%)`,
           WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",
         }}>スマホプラン<br/>かんたん診断</div>
         <div style={{fontSize:13,color:C.sub,lineHeight:1.8,marginBottom:24}}>
-          AIがあなたに合わせて最適なプランを提案します
+          6つの質問に答えるだけで、あなたの使い方に合うプランを提案します
         </div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:24}}>
-          {[["🤖","AIが最適プランを選定"],["📊","主要キャリア対応"],["🔄","最新情報に更新"],["⏱️","所要時間 1分以内"]].map(([icon,text])=>(
+          {[["✅","6つの質問に答えるだけ"],["📊",`${new Set(PLANS.map(p=>p.carrier)).size}社・${PLANS.length}プランを比較`],["🔄","公式情報をもとに更新"],["⏱️","所要時間 1分以内"]].map(([icon,text])=>(
             <div key={text} style={{background:C.card,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 8px",textAlign:"center"}}>
               <div style={{fontSize:22,marginBottom:6}}>{icon}</div>
               <div style={{fontSize:11,color:C.sub,lineHeight:1.4}}>{text}</div>
@@ -1431,13 +1478,6 @@ function App() {
         }}>診断スタート →</button>
         <div style={{fontSize:12,color:C.green,marginTop:10,fontWeight:700,textAlign:"center"}}>
           ✓ 登録不要・完全無料
-        </div>
-        <div style={{marginTop:16}}>
-          <button onClick={()=>{ setTab("phone"); setPhoneScreen("top"); setPhoneSubTab("diagnose"); }} style={{
-            width:"100%",padding:"12px",borderRadius:12,
-            border:`1px solid ${C.accent}`,background:C.accentG,
-            color:C.accent,fontSize:13,fontWeight:900,cursor:"pointer",fontFamily:"inherit",
-          }}>📱 おすすめスマホを診断する →</button>
         </div>
         <div style={{fontSize:10,color:C.sub,marginTop:8,lineHeight:1.6,textAlign:"center"}}>
           ※料金は税込・割引適用後の参考価格です。最新情報は各社公式サイトでご確認ください。（この情報は{LAST_UPDATED}時点のものです）
@@ -1507,8 +1547,8 @@ function App() {
   // LOADING
   if (screen==="loading") return (
     <div style={{...W,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",gap:16,minHeight:"100vh"}}>
-      <div style={{fontSize:44}}>🤖</div>
-      <div style={{fontSize:16,fontWeight:700}}>AIが分析中…</div>
+      <div style={{fontSize:44}}>🔍</div>
+      <div style={{fontSize:16,fontWeight:700}}>診断中…</div>
       <div style={{fontSize:12,color:C.sub}}>最適なプランを計算しています</div>
     </div>
   );
@@ -1543,11 +1583,6 @@ function App() {
           border:`1px solid ${C.border}`,background:C.card,
           color:C.sub,fontSize:13,fontFamily:"inherit",cursor:"pointer",marginBottom:10,
         }}>もう一度診断する</button>
-        <button onClick={()=>{ setTab("phone"); setPhoneScreen("top"); setPhoneSubTab("diagnose"); }} style={{
-          width:"100%",padding:"14px",borderRadius:10,border:`1px solid ${C.accent}`,
-          background:C.accentG,color:C.accent,fontSize:13,fontWeight:900,
-          fontFamily:"inherit",cursor:"pointer",marginBottom:14,
-        }}>📱 スマホも診断する →</button>
         <div style={{fontSize:10,color:C.sub,lineHeight:1.8,textAlign:"center",paddingBottom:20}}>
           ※料金は税込・割引適用後の参考価格です。<br/>
           ※最新・正確な情報は各社公式サイトでご確認ください。<br/>
